@@ -14,7 +14,8 @@ built-in `files` tab type and its page are left untouched.
 
 - Directory tree and file list with list / icon / split views, sorting, search,
   multi-select and drag-and-drop upload.
-- Text and code preview, image lightbox (PhotoSwipe), and an in-place code
+- Text and code preview (unknown extensions and files without an extension are
+  opened as plain text), image lightbox (PhotoSwipe), and an in-place code
   editor (CodeMirror) with save and unsaved-change confirmation.
 - Create folder/file, rename, copy, cut/paste, move, delete, download, upload
   and Unix permission (`chmod`) editing in the properties panel.

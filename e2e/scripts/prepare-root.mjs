@@ -91,6 +91,15 @@ const HELLO_TXT = `hello kexplorer
 third line for plain text preview
 `
 
+// 无扩展名与未知扩展名的文本文件：应默认按文本方式打开
+const README_NO_EXT = `no extension text file
+无扩展名文件应按文本打开
+`
+
+const UNKNOWN_EXT_TXT = `unknown extension text file
+未知后缀文件应按文本打开
+`
+
 const MTIME_BASE = Date.UTC(2024, 0, 1, 0, 0, 0)
 
 function writeFileWithMtime(filePath, content, mtimeMs) {
@@ -131,6 +140,8 @@ export async function prepareRoot(rootDir = DEFAULT_ROOT) {
 
   // 根目录文件：给予彼此不同的 mtime，保证按“时间”排序可稳定断言升降序
   writeFileWithMtime(path.join(rootDir, 'hello.txt'), HELLO_TXT, MTIME_BASE + 1 * 3600_000)
+  writeFileWithMtime(path.join(rootDir, 'README'), README_NO_EXT, MTIME_BASE + 1.5 * 3600_000)
+  writeFileWithMtime(path.join(rootDir, 'config.unknown'), UNKNOWN_EXT_TXT, MTIME_BASE + 1.6 * 3600_000)
   fs.writeFileSync(path.join(rootDir, 'photo.png'), PNG_1X1)
   const pngDate = new Date(MTIME_BASE + 2 * 3600_000)
   fs.utimesSync(path.join(rootDir, 'photo.png'), pngDate, pngDate)

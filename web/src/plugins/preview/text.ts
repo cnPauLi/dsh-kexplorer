@@ -118,7 +118,9 @@ export const textPlugin: PreviewPlugin = {
 
   match(entry: FileEntry): boolean {
     if (entry.isDir) return false
-    return languageOf(entry) !== ''
+    // 未知扩展名或无扩展名的文件也按文本尝试打开；
+    // 真正的二进制内容由 Host API 的 UTF-8 校验返回 NOT_TEXT 后再提示不支持。
+    return true
   },
 
   async load(entry: FileEntry): Promise<PreviewResult> {

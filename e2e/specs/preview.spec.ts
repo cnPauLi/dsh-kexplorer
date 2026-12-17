@@ -140,6 +140,20 @@ test.describe('文件预览弹窗', () => {
     await expect(previews(page)).toBeVisible()
     await expect(page.getByTestId('preview-unsupported')).toBeVisible()
   })
+
+  test('无扩展名与未知扩展名的文本文件按文本预览', async ({ page }) => {
+    await openRoot(page)
+
+    await fileItem(page, '/README').dblclick()
+    await expect(previews(page)).toHaveCount(1)
+    await expect(page.getByTestId('preview-code')).toContainText('无扩展名文件应按文本打开')
+    await page.getByTestId('preview-close').click()
+
+    await fileItem(page, '/config.unknown').dblclick()
+    await expect(previews(page)).toHaveCount(1)
+    await expect(page.getByTestId('preview-code')).toContainText('未知后缀文件应按文本打开')
+    await expect(page.getByTestId('preview-unsupported')).toHaveCount(0)
+  })
 })
 
 test.describe('图片灯箱（PhotoSwipe）', () => {
