@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "KExplorer files",
+    "description": "Adds a KExplorer entry beside Workspace files in the right sidebar guide. It opens a tab that mounts the current session workspace and lets you browse, edit, preview, upload, rename, copy, move and delete its files without changing the built-in Workspace files page."
+  }
+}

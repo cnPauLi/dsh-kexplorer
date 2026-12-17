@@ -1,0 +1,1462 @@
+/* KExplorer 布局与组件视觉。
+   文件浏览区规则以 .kexplorer-browser 为根，可脱离外壳独立挂载；
+   浮层（右键菜单/对话框/属性面板）仍限定在 .frame-main-explorer 内。
+   不依赖 styles/extract/kodbox.css 中的抽取样式。 */
+
+/* 外壳布局（活动栏/侧栏/主区）由 styles/shell/shell.css 接管。 */
+
+/* ---------- 面包屑 ---------- */
+.kexplorer-browser .path-bar {
+  display: flex;
+  flex: 0 0 40px;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 0 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  background: transparent;
+  border-bottom: var(--ks-layout-border-width) solid var(--ks-border);
+}
+
+.kexplorer-browser .path-bar .path-ico {
+  flex: 0 0 auto;
+  margin-right: 4px;
+  font-size: 15px;
+  color: var(--ks-text-secondary);
+}
+
+.kexplorer-browser .path-bar .path-item {
+  max-width: 220px;
+  height: 26px;
+  padding: 0 8px;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 26px;
+  color: var(--ks-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+}
+
+.kexplorer-browser .path-bar .path-item:hover {
+  color: var(--ks-accent);
+  background: var(--ks-hover);
+}
+
+.kexplorer-browser .path-bar .path-item.active {
+  font-weight: 500;
+  color: var(--ks-accent);
+}
+
+.kexplorer-browser .path-bar .path-sep {
+  flex: 0 0 auto;
+  font-size: 15px;
+  color: var(--ks-text-secondary);
+}
+
+/* ---------- 工具栏 ---------- */
+.kexplorer-browser .toolbar {
+  display: flex;
+  flex: 0 0 44px;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  min-width: 0;
+  padding: 0 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: transparent;
+  border-bottom: var(--ks-layout-border-width) solid var(--ks-border);
+}
+
+.kexplorer-browser .toolbar .toolbar-item {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 8px;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--ks-text);
+  white-space: nowrap;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+
+.kexplorer-browser .toolbar .toolbar-item > i {
+  font-size: 16px;
+}
+
+.kexplorer-browser .toolbar .toolbar-item:hover {
+  color: var(--ks-accent);
+  background: var(--ks-hover);
+}
+
+.kexplorer-browser .toolbar .toolbar-item.view-btn {
+  width: 30px;
+  padding: 0;
+}
+
+.kexplorer-browser .toolbar .toolbar-item.view-btn.active {
+  color: var(--ks-accent);
+  background: var(--ks-hover);
+  border-color: var(--ks-accent);
+}
+
+.kexplorer-browser .toolbar .toolbar-spacer {
+  flex: 1 1 auto;
+  min-width: 8px;
+}
+
+.kexplorer-browser .toolbar .toolbar-select {
+  gap: 2px;
+  padding: 0 4px 0 8px;
+  background: transparent;
+  border-color: var(--ks-border);
+}
+
+.kexplorer-browser .toolbar .toolbar-select select {
+  height: 26px;
+  padding: 0 4px;
+  font-size: 13px;
+  color: var(--ks-text);
+  background: transparent;
+  border: 0;
+  outline: none;
+  cursor: pointer;
+}
+
+.kexplorer-browser .toolbar .toolbar-search {
+  gap: 6px;
+  padding: 0 8px;
+  background: transparent;
+  border-color: var(--ks-border);
+}
+
+.kexplorer-browser .toolbar .toolbar-search input {
+  width: 160px;
+  height: 26px;
+  padding: 0;
+  font-size: 13px;
+  color: var(--ks-text);
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+
+.kexplorer-browser .toolbar .toolbar-search input::placeholder {
+  color: var(--ks-text-secondary);
+}
+
+/* ---------- 文件列表外壳 ---------- */
+.kexplorer-browser .file-list-wrap {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 8px;
+  overflow: hidden;
+}
+
+.kexplorer-browser .file-list {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.kexplorer-browser .file-item {
+  cursor: default;
+  user-select: none;
+}
+
+.kexplorer-browser .file-item .file-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+  line-height: 1;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+
+.kexplorer-browser .file-item .file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 详情视图：必须稳定为纵向列表 ---------- */
+.kexplorer-browser .file-list-list {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: transparent;
+}
+
+.kexplorer-browser .file-list-list .file-list-head,
+.kexplorer-browser .file-list-list .file-item {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 110px 160px;
+  align-items: center;
+  column-gap: 4px;
+  min-width: 0;
+  padding: 0 12px;
+}
+
+.kexplorer-browser .file-list-list .file-list-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  flex: 0 0 32px;
+  height: 32px;
+  font-size: 12px;
+  color: var(--ks-text-secondary);
+  background: var(--ks-main-bg);
+  border-bottom: 1px solid var(--ks-border);
+}
+
+.kexplorer-browser .file-list-list .file-head-cell {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  height: 26px;
+  padding: 0;
+  overflow: hidden;
+  font-size: 12px;
+  color: inherit;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+}
+
+.kexplorer-browser .file-list-list .file-head-cell.head-icon {
+  display: block;
+}
+
+.kexplorer-browser .file-list-list .file-head-cell.head-sort:hover {
+  color: var(--ks-accent);
+}
+
+.kexplorer-browser .file-list-list .file-head-cell > i {
+  font-size: 13px;
+}
+
+.kexplorer-browser .file-list-list .file-item {
+  flex: 0 0 34px;
+  height: 34px;
+  min-height: 34px;
+  border-bottom: 1px solid var(--ks-border);
+}
+
+.kexplorer-browser .file-list-list .file-item:hover {
+  background: var(--ks-hover);
+}
+
+.kexplorer-browser .file-list-list .file-item.selected {
+  background: var(--kexplorer-selected);
+}
+
+.kexplorer-browser .file-list-list .file-item .file-ico {
+  justify-self: center;
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+/* 让名称/大小/时间直接参与详情视图的网格列 */
+.kexplorer-browser .file-list-list .file-item .file-meta {
+  display: contents;
+}
+
+.kexplorer-browser .file-list-list .file-item .file-name {
+  min-width: 0;
+  font-size: 13px;
+  color: var(--ks-text);
+}
+
+.kexplorer-browser .file-list-list .file-item .file-size,
+.kexplorer-browser .file-list-list .file-item .file-mtime {
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--ks-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kexplorer-browser .file-list-list .file-list-state {
+  flex: 1 1 auto;
+}
+
+/* ---------- 图标视图：必须稳定为网格 ---------- */
+.kexplorer-browser .file-list-icon {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 6px;
+  align-content: start;
+  align-items: start;
+  padding: 12px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: transparent;
+}
+
+/* 抵消抽取样式中用于旧版布局的伪元素占位 */
+.kexplorer-browser .file-list-icon::after {
+  content: none;
+  display: none;
+}
+
+.kexplorer-browser .file-list-icon .file-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px 8px 10px;
+  text-align: center;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+
+.kexplorer-browser .file-list-icon .file-item:hover {
+  background: var(--ks-hover);
+}
+
+.kexplorer-browser .file-list-icon .file-item.selected {
+  background: var(--kexplorer-selected);
+  border-color: var(--ks-accent);
+}
+
+.kexplorer-browser .file-list-icon .file-item .file-ico {
+  width: 44px;
+  height: 44px;
+  font-size: 44px;
+}
+
+.kexplorer-browser .file-list-icon .file-item .file-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  width: 100%;
+  min-width: 0;
+}
+
+.kexplorer-browser .file-list-icon .file-item .file-name {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ks-text);
+  white-space: normal;
+  word-break: break-all;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.kexplorer-browser .file-list-icon .file-item .file-size,
+.kexplorer-browser .file-list-icon .file-item .file-mtime {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ks-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kexplorer-browser .file-list-icon .file-list-state {
+  grid-column: 1 / -1;
+}
+
+/* ---------- 分栏视图：必须稳定为自适应网格 ---------- */
+.kexplorer-browser .file-list-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 6px;
+  align-content: start;
+  align-items: stretch;
+  padding: 10px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: transparent;
+}
+
+.kexplorer-browser .file-list-split .file-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 52px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+
+.kexplorer-browser .file-list-split .file-item:hover {
+  background: var(--ks-hover);
+}
+
+.kexplorer-browser .file-list-split .file-item.selected {
+  background: var(--kexplorer-selected);
+  border-color: var(--ks-accent);
+}
+
+.kexplorer-browser .file-list-split .file-item .file-ico {
+  width: 30px;
+  height: 30px;
+  font-size: 30px;
+}
+
+.kexplorer-browser .file-list-split .file-item .file-meta {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: auto auto;
+  gap: 1px 8px;
+  min-width: 0;
+}
+
+.kexplorer-browser .file-list-split .file-item .file-name {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  color: var(--ks-text);
+}
+
+.kexplorer-browser .file-list-split .file-item .file-size,
+.kexplorer-browser .file-list-split .file-item .file-mtime {
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ks-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kexplorer-browser .file-list-split .file-list-state {
+  grid-column: 1 / -1;
+}
+
+/* ---------- 空态 / 加载态 ---------- */
+.kexplorer-browser .file-list-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px;
+  font-size: 13px;
+  color: var(--ks-text-secondary);
+  text-align: center;
+}
+
+/* ---------- 目录树 ---------- */
+:is(.kexplorer-browser, .kexplorer-sidebar) .tree {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+:is(.kexplorer-browser, .kexplorer-sidebar) .tree .tree-header {
+  display: flex;
+  flex: 0 0 40px;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  font-size: 12px;
+  color: var(--ks-text-secondary);
+  background: transparent;
+  border-bottom: var(--ks-layout-border-width) solid var(--ks-border);
+}
+
+:is(.kexplorer-browser, .kexplorer-sidebar) .tree .tree-header > i {
+  font-size: 15px;
+}
+
+:is(.kexplorer-browser, .kexplorer-sidebar) .tree .tree-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 6px 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+:is(.kexplorer-browser, .kexplorer-sidebar) .tree .tree-node {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding-right: 8px;
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--ks-text);
+  white-space: nowrap;
+  cursor: default;
+  user-select: none;
+  border-radius: 0 4px 4px 0;
+}
+
+:is(.kexplorer-browser, .kexplorer-sidebar) .tree .tree-node:hover {
+  background: var(--ks-hover);
+}
+
+:is(.kexplorer-browser, .kexplorer-sidebar) .tree .tree-node.active {
+  color: var(--ks-accent);
+  background: rgba(16, 142, 233, 0.12);
+}
+
+:is(.kexplorer-browser, .kexplorer-sidebar) .tree .tree-node .tree-arrow {
+  display: inline-flex;
+  flex: 0 0 16px;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  font-size: 15px;
+  color: #98a2b3;
+}
+
+:is(.kexplorer-browser, .kexplorer-sidebar) .tree .tree-node .tree-ico {
+  flex: 0 0 auto;
+  font-size: 15px;
+  color: #f0b429;
+}
+
+:is(.kexplorer-browser, .kexplorer-sidebar) .tree .tree-node.active .tree-ico {
+  color: var(--ks-accent);
+}
+
+:is(.kexplorer-browser, .kexplorer-sidebar) .tree .tree-node .tree-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:is(.kexplorer-browser, .kexplorer-sidebar) .tree .tree-loading {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  font-size: 12px;
+  color: var(--ks-text-secondary);
+}
+
+:is(.kexplorer-browser, .kexplorer-sidebar) .tree .tree-spin {
+  animation: kexplorer-spin 0.9s linear infinite;
+}
+
+@keyframes kexplorer-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- 状态栏 ---------- */
+.kexplorer-browser .kexplorer-status {
+  display: flex;
+  flex: 0 0 28px;
+  align-items: center;
+  gap: 16px;
+  height: 28px;
+  padding: 0 14px;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--ks-text-secondary);
+  white-space: nowrap;
+  background: transparent;
+  border-top: var(--ks-layout-border-width) solid var(--ks-border);
+}
+
+.kexplorer-browser .kexplorer-status .status-item {
+  flex: 0 0 auto;
+}
+
+.kexplorer-browser .kexplorer-status .status-path {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+}
+
+.kexplorer-browser .kexplorer-status .status-view {
+  flex: 0 0 auto;
+  color: var(--ks-text);
+}
+
+/* ---------- 窄屏适配 ---------- */
+@media (max-width: 860px) {
+  .kexplorer-browser .toolbar .toolbar-item > span {
+    display: none;
+  }
+
+  .kexplorer-browser .toolbar .toolbar-search input {
+    width: 110px;
+  }
+
+  .kexplorer-browser .file-list-list .file-list-head,
+  .kexplorer-browser .file-list-list .file-item {
+    grid-template-columns: 32px minmax(0, 1fr) 90px;
+  }
+
+  .kexplorer-browser .file-list-list .file-item .file-mtime,
+  .kexplorer-browser .file-list-list .file-list-head .head-sort:last-child {
+    display: none;
+  }
+}
+
+/* ---------- 工具栏按钮禁用态 ---------- */
+.kexplorer-browser .toolbar .toolbar-item:disabled {
+  color: #b6bec9;
+  cursor: not-allowed;
+  background: transparent;
+}
+
+.kexplorer-browser .toolbar .toolbar-item:disabled:hover {
+  color: #b6bec9;
+  background: transparent;
+}
+
+/* ---------- 拖拽上传高亮 ---------- */
+.kexplorer-browser .file-list.drag-over {
+  border-color: var(--kexplorer-primary);
+  box-shadow: inset 0 0 0 2px rgba(16, 142, 233, 0.18);
+}
+
+/* ---------- 右键菜单 ---------- */
+.frame-main-explorer .kexplorer-context-menu {
+  position: fixed;
+  z-index: 3200;
+  min-width: 176px;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(31, 45, 61, 0.16);
+  user-select: none;
+}
+
+.frame-main-explorer .kexplorer-context-menu .context-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+  color: #333;
+  text-align: left;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+}
+
+.frame-main-explorer .kexplorer-context-menu .context-menu-item > i {
+  font-size: 15px;
+  color: #7a8699;
+}
+
+.frame-main-explorer .kexplorer-context-menu .context-menu-item:hover {
+  color: var(--kexplorer-primary);
+  background: var(--kexplorer-hover);
+}
+
+.frame-main-explorer .kexplorer-context-menu .context-menu-item:hover > i {
+  color: var(--kexplorer-primary);
+}
+
+.frame-main-explorer .kexplorer-context-menu .context-menu-item.danger {
+  color: #e5484d;
+}
+
+.frame-main-explorer .kexplorer-context-menu .context-menu-item.danger > i {
+  color: #e5484d;
+}
+
+.frame-main-explorer .kexplorer-context-menu .context-menu-item.danger:hover {
+  color: #cf3238;
+  background: #fdf1f1;
+}
+
+.frame-main-explorer .kexplorer-context-menu .context-menu-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: #eef0f3;
+}
+
+/* ---------- 通用对话框 ---------- */
+.frame-main-explorer .kexplorer-dialog-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(20, 26, 36, 0.32);
+}
+
+.frame-main-explorer .kexplorer-dialog {
+  display: flex;
+  flex-direction: column;
+  width: 400px;
+  max-width: 100%;
+  max-height: calc(100vh - 48px);
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 12px 36px rgba(20, 32, 48, 0.22);
+}
+
+.frame-main-explorer .kexplorer-dialog .kexplorer-dialog-head {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #25324b;
+  background: #fafbfc;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.frame-main-explorer .kexplorer-dialog .kexplorer-dialog-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  font-size: 17px;
+  color: #8a94a6;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+}
+
+.frame-main-explorer .kexplorer-dialog .kexplorer-dialog-close:hover {
+  color: #333;
+  background: #eef1f5;
+}
+
+.frame-main-explorer .kexplorer-dialog .kexplorer-dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 16px 18px;
+  overflow: auto;
+}
+
+.frame-main-explorer .kexplorer-dialog .kexplorer-dialog-message {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #3c4658;
+}
+
+.frame-main-explorer .kexplorer-dialog .kexplorer-dialog-foot {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 18px;
+  background: #fafbfc;
+  border-top: 1px solid #f0f2f5;
+}
+
+.frame-main-explorer .kexplorer-field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.frame-main-explorer .kexplorer-input {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  font-size: 13px;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid #d9dee5;
+  border-radius: 4px;
+  outline: none;
+}
+
+.frame-main-explorer .kexplorer-input:focus {
+  border-color: var(--kexplorer-primary);
+  box-shadow: 0 0 0 2px rgba(16, 142, 233, 0.12);
+}
+
+.frame-main-explorer .kexplorer-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 14px;
+  font-size: 13px;
+  color: #4a5568;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid #d9dee5;
+  border-radius: 4px;
+}
+
+.frame-main-explorer .kexplorer-btn:hover {
+  color: var(--kexplorer-primary);
+  background: #f2f7fd;
+  border-color: #bae0ff;
+}
+
+.frame-main-explorer .kexplorer-btn.primary {
+  color: #fff;
+  background: var(--kexplorer-primary);
+  border-color: var(--kexplorer-primary);
+}
+
+.frame-main-explorer .kexplorer-btn.primary:hover {
+  color: #fff;
+  background: #0d84dd;
+  border-color: #0d84dd;
+}
+
+.frame-main-explorer .kexplorer-btn.danger {
+  color: #fff;
+  background: #e5484d;
+  border-color: #e5484d;
+}
+
+.frame-main-explorer .kexplorer-btn.danger:hover {
+  color: #fff;
+  background: #cf3238;
+  border-color: #cf3238;
+}
+
+.frame-main-explorer .kexplorer-btn:disabled {
+  color: #b6bec9;
+  cursor: not-allowed;
+  background: #f5f7fa;
+  border-color: #e6e8eb;
+}
+
+.frame-main-explorer .kexplorer-btn.primary:disabled {
+  color: #fff;
+  background: #9dcdf3;
+  border-color: #9dcdf3;
+}
+
+/* ---------- 属性面板 ---------- */
+.frame-main-explorer .property-panel {
+  width: 470px;
+}
+
+.frame-main-explorer .property-panel .property-body {
+  padding: 8px 18px 14px;
+}
+
+.frame-main-explorer .property-panel .property-state {
+  padding: 32px 18px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.frame-main-explorer .property-panel .property-list {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 8px 10px;
+  margin: 0;
+  padding: 10px 0;
+  font-size: 13px;
+}
+
+.frame-main-explorer .property-panel .property-list dt {
+  color: #8a94a6;
+}
+
+.frame-main-explorer .property-panel .property-list dd {
+  min-width: 0;
+  margin: 0;
+  color: #333;
+  word-break: break-all;
+}
+
+.frame-main-explorer .property-panel .property-path {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: #4a5568;
+}
+
+.frame-main-explorer .property-panel .property-rwx {
+  padding: 1px 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: #25324b;
+  background: #f2f5f9;
+  border-radius: 3px;
+}
+
+.frame-main-explorer .property-panel .property-octal-text {
+  margin-left: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: var(--kexplorer-primary);
+}
+
+.frame-main-explorer .property-perms {
+  margin-top: 2px;
+  padding: 8px 12px;
+  background: #fafbfc;
+  border: 1px solid #eef1f5;
+  border-radius: 6px;
+}
+
+.frame-main-explorer .property-perms-head,
+.frame-main-explorer .property-perm-row {
+  display: grid;
+  grid-template-columns: 64px repeat(3, 1fr);
+  align-items: center;
+}
+
+.frame-main-explorer .property-perms-head {
+  padding-bottom: 2px;
+  font-size: 12px;
+  color: #8a94a6;
+}
+
+.frame-main-explorer .property-perms-head span:not(:first-child) {
+  text-align: center;
+}
+
+.frame-main-explorer .property-perm-row {
+  height: 30px;
+  font-size: 13px;
+}
+
+.frame-main-explorer .property-perm-label {
+  color: #4a5568;
+}
+
+.frame-main-explorer .property-perm-cell {
+  display: flex;
+  justify-content: center;
+}
+
+.frame-main-explorer .property-perm-cell input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--kexplorer-primary);
+  cursor: pointer;
+}
+
+.frame-main-explorer .property-octal-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.frame-main-explorer .property-octal-row > label {
+  flex: 0 0 auto;
+  font-size: 13px;
+  color: #4a5568;
+}
+
+.frame-main-explorer .property-octal-row .kexplorer-input {
+  width: 96px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.frame-main-explorer .property-quick {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.frame-main-explorer .property-quick button {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+  color: #4a5568;
+  background: #fff;
+  border: 1px solid #d9dee5;
+  border-radius: 4px;
+}
+
+.frame-main-explorer .property-quick button:hover {
+  color: var(--kexplorer-primary);
+  border-color: #bae0ff;
+}
+
+.frame-main-explorer .property-quick button.active {
+  color: var(--kexplorer-primary);
+  background: #f2f7fd;
+  border-color: #bae0ff;
+}
+
+.frame-main-explorer .property-inline-error {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #e5484d;
+}
+
+/* ---------- 预览弹窗（文本/提示类；图片走 PhotoSwipe 灯箱） ---------- */
+body.kexplorer-preview-open {
+  overflow: hidden;
+}
+
+.kexplorer-preview-dialog {
+  --kexplorer-preview-offset: 0px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 3401;
+  display: flex;
+  flex-direction: column;
+  width: min(760px, 88vw);
+  height: min(560px, 85vh);
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--ks-text);
+  background: var(--ks-code-background);
+  border: 1px solid var(--ks-border);
+  border-radius: 6px;
+  box-shadow: 0 16px 48px rgba(16, 28, 44, 0.32);
+  color-scheme: var(--ks-color-scheme);
+  transform: translate(-50%, -50%)
+    translate(var(--kexplorer-preview-offset), var(--kexplorer-preview-offset));
+  cursor: default;
+  user-select: text;
+  pointer-events: auto;
+}
+
+.kexplorer-preview-dialog.is-positioned {
+  transform: none;
+}
+
+.kexplorer-preview-dialog.is-maximized {
+  top: 24px;
+  left: 24px;
+  width: calc(100vw - 48px);
+  height: calc(100vh - 48px);
+  transform: none;
+}
+
+.kexplorer-preview-dialog.dragging {
+  user-select: none;
+}
+
+.kexplorer-preview-dialog .aui-outer {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: var(--ks-code-background);
+  border: 0;
+  box-shadow: none;
+}
+
+.kexplorer-preview-dialog .aui-header {
+  position: relative;
+  display: flex;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 44px;
+  padding: 0 8px 0 12px;
+  font: inherit;
+  color: var(--ks-text);
+  background: var(--ks-code-panel-background);
+  border-bottom: 1px solid var(--ks-border);
+  cursor: move;
+  user-select: none;
+}
+
+.kexplorer-preview-dialog.is-maximized .aui-header {
+  cursor: default;
+}
+
+.kexplorer-preview-dialog.dragging .aui-header {
+  cursor: grabbing;
+}
+
+.kexplorer-preview-dialog .aui-title {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ks-text);
+  background: transparent;
+}
+
+.kexplorer-preview-dialog .aui-title span {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kexplorer-preview-dialog .aui-title .picture {
+  display: inline-flex;
+  flex: 0 0 18px;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  overflow: visible;
+}
+
+.kexplorer-preview-dialog .aui-title .picture .kexplorer-file-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+  margin: 0;
+  object-fit: contain;
+}
+
+.kexplorer-preview-dialog .aui-title .preview-name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.kexplorer-preview-dialog .aui-title .preview-size {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ks-text-secondary);
+}
+
+/* 提高选择器权重，覆盖抽取自老项目的 .aui-outer .aui-buttons button 浅色底规则 */
+.kexplorer-preview-dialog .aui-outer .aui-buttons {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  text-align: right;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+}
+
+.kexplorer-preview-dialog .aui-outer .aui-buttons button.aui-close,
+.kexplorer-preview-dialog .aui-outer .aui-buttons button.aui-max {
+  display: inline-flex;
+  float: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin: 0;
+  overflow: visible;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--ks-icon);
+  text-shadow: none;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+}
+
+.kexplorer-preview-dialog .aui-outer .aui-buttons button.aui-close:hover,
+.kexplorer-preview-dialog .aui-outer .aui-buttons button.aui-max:hover {
+  color: var(--ks-text);
+  background: var(--ks-hover);
+}
+
+.kexplorer-preview-dialog .aui-outer .aui-buttons button.aui-close:active,
+.kexplorer-preview-dialog .aui-outer .aui-buttons button.aui-max:active {
+  color: var(--ks-text);
+  background: var(--ks-code-selection);
+}
+
+.kexplorer-preview-dialog .aui-outer .aui-close:before,
+.kexplorer-preview-dialog .aui-outer .aui-max:before {
+  content: none;
+}
+
+.kexplorer-preview-dialog .aui-content {
+  position: relative;
+  flex: 1 1 auto;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  overflow: auto;
+  color: var(--ks-code-foreground);
+  text-align: left;
+  background: var(--ks-code-background);
+  scrollbar-color: var(--ks-code-scrollbar) transparent;
+}
+
+.kexplorer-preview-dialog .file-preview {
+  display: block;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  color: var(--ks-code-foreground);
+  background: var(--ks-code-background);
+}
+
+.kexplorer-preview-dialog .file-preview pre {
+  min-width: 100%;
+  margin: 0;
+  padding: 14px 16px;
+  overflow: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+  tab-size: 2;
+  white-space: pre;
+  color: var(--ks-code-foreground);
+  background: var(--ks-code-background);
+  scrollbar-color: var(--ks-code-scrollbar) transparent;
+}
+
+.kexplorer-preview-dialog .file-preview code {
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--ks-code-foreground);
+  background: transparent;
+}
+
+.kexplorer-preview-dialog .preview-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+  min-height: 260px;
+  padding: 32px 20px;
+  font-size: 13px;
+  color: var(--ks-text-secondary);
+  text-align: center;
+}
+
+.kexplorer-preview-dialog .preview-state p {
+  margin: 0;
+}
+
+.kexplorer-preview-dialog .preview-state .preview-state-ico {
+  font-size: 34px;
+  color: var(--ks-code-gutter-foreground);
+}
+
+.kexplorer-preview-dialog .preview-state .preview-state-meta {
+  font-size: 12px;
+  color: var(--ks-text-secondary);
+}
+
+.kexplorer-preview-dialog .preview-error {
+  color: #e5484d;
+}
+
+.kexplorer-preview-dialog .preview-error .preview-state-ico {
+  color: #e5484d;
+}
+
+.kexplorer-preview-dialog .kexplorer-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 14px;
+  font-size: 13px;
+  color: var(--ks-text);
+  text-decoration: none;
+  background: var(--ks-code-panel-background);
+  border: 1px solid var(--ks-border);
+  border-radius: 4px;
+}
+
+.kexplorer-preview-dialog .kexplorer-btn:hover {
+  color: var(--ks-accent);
+  background: var(--ks-hover);
+  border-color: var(--ks-accent);
+}
+
+.kexplorer-preview-dialog .kexplorer-btn.primary {
+  color: #fff;
+  background: var(--kexplorer-primary);
+  border-color: var(--kexplorer-primary);
+}
+
+.kexplorer-preview-dialog .kexplorer-btn.primary:hover {
+  color: #fff;
+  background: #0d84dd;
+  border-color: #0d84dd;
+}
+
+.kexplorer-preview-dialog .file-preview ::selection {
+  background: var(--ks-code-selection);
+}
+
+.kexplorer-preview-dialog .file-preview .hljs-keyword,
+.kexplorer-preview-dialog .file-preview .hljs-selector-tag,
+.kexplorer-preview-dialog .file-preview .hljs-literal {
+  color: var(--ks-code-syntax-keyword);
+}
+
+.kexplorer-preview-dialog .file-preview .hljs-string,
+.kexplorer-preview-dialog .file-preview .hljs-regexp,
+.kexplorer-preview-dialog .file-preview .hljs-addition {
+  color: var(--ks-code-syntax-string);
+}
+
+.kexplorer-preview-dialog .file-preview .hljs-comment,
+.kexplorer-preview-dialog .file-preview .hljs-quote {
+  font-style: italic;
+  color: var(--ks-code-syntax-comment);
+}
+
+.kexplorer-preview-dialog .file-preview .hljs-number,
+.kexplorer-preview-dialog .file-preview .hljs-symbol,
+.kexplorer-preview-dialog .file-preview .hljs-bullet,
+.kexplorer-preview-dialog .file-preview .hljs-link {
+  color: var(--ks-code-syntax-number);
+}
+
+.kexplorer-preview-dialog .file-preview .hljs-title,
+.kexplorer-preview-dialog .file-preview .hljs-section {
+  color: var(--ks-code-syntax-title);
+}
+
+.kexplorer-preview-dialog .file-preview .hljs-built_in,
+.kexplorer-preview-dialog .file-preview .hljs-type,
+.kexplorer-preview-dialog .file-preview .hljs-meta {
+  color: var(--ks-code-syntax-builtin);
+}
+
+.kexplorer-preview-dialog .file-preview .hljs-attr,
+.kexplorer-preview-dialog .file-preview .hljs-attribute {
+  color: var(--ks-code-syntax-attr);
+}
+
+.kexplorer-preview-dialog .file-preview .hljs-name,
+.kexplorer-preview-dialog .file-preview .hljs-variable,
+.kexplorer-preview-dialog .file-preview .hljs-template-variable,
+.kexplorer-preview-dialog .file-preview .hljs-deletion {
+  color: var(--ks-code-syntax-variable);
+}
+
+.kexplorer-preview-dialog .aui-content::-webkit-scrollbar-thumb,
+.kexplorer-preview-dialog .file-preview pre::-webkit-scrollbar-thumb {
+  background: var(--ks-code-scrollbar);
+}
+
+.kexplorer-preview-dialog .aui-content::-webkit-scrollbar-thumb:hover,
+.kexplorer-preview-dialog .file-preview pre::-webkit-scrollbar-thumb:hover {
+  background: var(--ks-code-scrollbar-hover);
+}
+
+@media (max-width: 640px) {
+  .kexplorer-preview-dialog.is-maximized {
+    top: 8px;
+    left: 8px;
+    width: calc(100vw - 16px);
+    height: calc(100vh - 16px);
+  }
+}
+
+/* ---------- 上传进度 ---------- */
+.kexplorer-upload-input {
+  display: none;
+}
+
+.frame-main-explorer .kexplorer-upload-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 3500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 26, 36, 0.18);
+}
+
+.frame-main-explorer .kexplorer-upload-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 300px;
+  padding: 22px 22px 18px;
+  font-size: 13px;
+  color: #4a5568;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 12px 36px rgba(20, 32, 48, 0.2);
+}
+
+.frame-main-explorer .kexplorer-upload-card > i {
+  font-size: 28px;
+  color: var(--kexplorer-primary);
+}
+
+.frame-main-explorer .kexplorer-upload-card > strong {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--kexplorer-primary);
+}
+
+.frame-main-explorer .kexplorer-upload-bar {
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  background: #eef1f5;
+  border-radius: 3px;
+}
+
+.frame-main-explorer .kexplorer-upload-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #108ee9, #4cb2ff);
+  border-radius: 3px;
+  transition: width 0.15s ease;
+}

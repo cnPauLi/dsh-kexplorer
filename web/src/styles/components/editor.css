@@ -1,0 +1,411 @@
+/* 代码编辑模块：文件树、多 Tab 工作区与基础亮暗适配。 */
+.editor-file-tree,
+.code-workspace {
+  color: var(--ks-text);
+}
+
+.editor-file-tree {
+  background: transparent;
+}
+
+.code-workspace {
+  background: var(--ks-code-background);
+}
+
+.editor-file-tree {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.editor-tree-header {
+  display: flex;
+  flex: 0 0 40px;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  font-size: 12px;
+  color: var(--ks-text-secondary);
+  border-bottom: var(--ks-layout-border-width) solid var(--ks-border);
+}
+
+.editor-tree-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 6px 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.editor-tree-node {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 30px;
+  padding-right: 8px;
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--ks-text);
+  text-align: left;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  border-radius: 0 4px 4px 0;
+  user-select: none;
+}
+
+.editor-tree-node:hover,
+.editor-tree-node.expanded:hover {
+  background: var(--ks-hover);
+}
+
+.editor-tree-node.active {
+  color: var(--ks-accent);
+  background: var(--ks-hover);
+}
+
+.editor-tree-arrow {
+  display: inline-flex;
+  flex: 0 0 16px;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  font-size: 15px;
+  color: var(--ks-text-secondary);
+}
+
+.editor-tree-icon {
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  font-size: 17px;
+  object-fit: contain;
+}
+
+.editor-tree-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.editor-tree-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding-right: 8px;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--ks-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-tree-error {
+  color: #e5484d;
+}
+
+.editor-tree-error span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.editor-tree-error button {
+  flex: 0 0 auto;
+  padding: 0;
+  font-size: 12px;
+  color: var(--ks-accent);
+  background: transparent;
+  border: 0;
+}
+
+.editor-tree-spin {
+  animation: kexplorer-editor-spin 0.9s linear infinite;
+}
+
+@keyframes kexplorer-editor-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.code-workspace {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.editor-tabs {
+  display: flex;
+  flex: 0 0 40px;
+  align-items: stretch;
+  height: 40px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: var(--ks-code-panel-background);
+  border-bottom: var(--ks-layout-border-width) solid var(--ks-border);
+}
+
+.editor-tab-wrap {
+  position: relative;
+  display: flex;
+  flex: 0 1 220px;
+  align-items: center;
+  min-width: 110px;
+  max-width: 220px;
+  color: var(--ks-text-secondary);
+  border-right: var(--ks-layout-border-width) solid var(--ks-border);
+}
+
+.editor-tab-wrap.active {
+  color: var(--ks-text);
+  background: var(--ks-code-background);
+  box-shadow: inset 0 2px 0 var(--ks-accent);
+}
+
+.editor-tab {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px 0 12px;
+  overflow: hidden;
+  font-size: 13px;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+}
+
+.editor-tab-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-tab-dirty {
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  background: var(--ks-accent);
+  border-radius: 50%;
+}
+
+.editor-tab-close {
+  display: inline-flex;
+  flex: 0 0 26px;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  margin-right: 4px;
+  font-size: 16px;
+  color: var(--ks-text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+}
+
+.editor-tab-close:hover {
+  color: var(--ks-text);
+  background: var(--ks-hover);
+}
+
+.code-workspace-toolbar {
+  display: flex;
+  flex: 0 0 42px;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  min-width: 0;
+  padding: 0 12px;
+  color: var(--ks-text-secondary);
+  background: var(--ks-code-panel-background);
+  border-bottom: var(--ks-layout-border-width) solid var(--ks-border);
+}
+
+.code-workspace-path {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.code-workspace-dirty-label {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--ks-accent);
+}
+
+.editor-save-button,
+.editor-retry-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 12px;
+  font-size: 12px;
+  color: #fff;
+  background: var(--ks-accent);
+  border: 1px solid var(--ks-accent);
+  border-radius: 4px;
+}
+
+.editor-save-button:disabled {
+  color: var(--ks-text-secondary);
+  cursor: not-allowed;
+  background: var(--ks-hover);
+  border-color: var(--ks-border);
+}
+
+.editor-save-error {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  color: #e5484d;
+  background: rgba(229, 72, 77, 0.08);
+  border-bottom: var(--ks-layout-border-width) solid var(--ks-border);
+}
+
+.code-workspace-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--ks-code-background);
+}
+
+.editor-panel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.code-workspace-empty,
+.editor-panel-state {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 0;
+  padding: 32px 20px;
+  overflow: auto;
+  font-size: 13px;
+  color: var(--ks-text-secondary);
+  text-align: center;
+}
+
+.code-workspace-empty > i,
+.editor-panel-state > i {
+  font-size: 34px;
+}
+
+.code-workspace-empty p,
+.editor-panel-state p {
+  max-width: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.editor-panel-error,
+.editor-panel-error > i {
+  color: #e5484d;
+}
+
+.code-workspace-status {
+  display: flex;
+  flex: 0 0 28px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 28px;
+  padding: 0 12px;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--ks-text-secondary);
+  white-space: nowrap;
+  background: var(--ks-code-panel-background);
+  border-top: var(--ks-layout-border-width) solid var(--ks-border);
+}
+
+.code-workspace-meta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.code-workspace .kexplorer-dialog {
+  color: var(--ks-text);
+  background: var(--ks-code-panel-background);
+  border-color: var(--ks-border);
+  color-scheme: var(--ks-color-scheme);
+}
+
+.code-workspace .kexplorer-dialog .kexplorer-dialog-head,
+.code-workspace .kexplorer-dialog .kexplorer-dialog-foot {
+  color: var(--ks-text);
+  background: var(--ks-code-panel-background);
+  border-color: var(--ks-border);
+}
+
+.code-workspace .kexplorer-dialog .kexplorer-dialog-message {
+  color: var(--ks-text);
+}
+
+.code-workspace .kexplorer-dialog .kexplorer-btn:not(.danger) {
+  color: var(--ks-text);
+  background: var(--ks-code-background);
+  border-color: var(--ks-border);
+}
+
+.code-workspace .kexplorer-dialog .kexplorer-btn:not(.danger):hover {
+  color: var(--ks-accent);
+  background: var(--ks-hover);
+  border-color: var(--ks-accent);
+}
+
+@media (max-width: 640px) {
+  .code-workspace-dirty-label,
+  .code-workspace-meta {
+    display: none;
+  }
+
+  .editor-tab-wrap {
+    flex-basis: 170px;
+    min-width: 100px;
+    max-width: 170px;
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "name": "dsh-kexplorer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A DeepSeek Harness sidebar plugin that mounts a session workspace into the KExplorer file manager",
+  "exports": {
+    ".": "./host/index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "host",
+    "lib/client.js",
+    "web/public/vendor",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-theme"
+      ]
+    }
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "pnpm --filter kexplorer-web dev",
+    "dev:server": "cd server && go run . -addr 127.0.0.1:18090",
+    "build": "pnpm --filter kexplorer-web build",
+    "build:plugin": "pnpm --filter kexplorer-web build:dsh && node scripts/build-dsh.mjs",
+    "build:server": "cd server && go build -o ../bin/kexplorer-server .",
+    "build:embed": "pnpm build && node scripts/embed-web.mjs && pnpm build:server",
+    "start": "cd server && go run . -addr 127.0.0.1:18090 -dist ../web/dist",
+    "test:server": "cd server && go test ./...",
+    "test:e2e": "pnpm --filter kexplorer-e2e test",
+    "test:plugin": "node --test test/host.test.mjs",
+    "extract:style": "node web/scripts/extract-style.mjs",
+    "extract:assets": "node web/scripts/copy-assets.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

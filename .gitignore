@@ -1,0 +1,21 @@
+node_modules/
+dist/
+# 放行嵌入目录的占位文件；生成的嵌入产物仍保持忽略
+!server/webdist/dist/
+server/webdist/dist/*
+!server/webdist/dist/.gitkeep
+bin/
+*.log
+.DS_Store
+e2e/test-results/
+e2e/playwright-report/
+e2e/.cache/
+e2e/.tmp-root/
+web/public/icons/
+web/dist-dsh/
+
+# 老项目独立版本库，不纳入主仓库
+kodbox/
+# IDE/工具本地数据
+.trae/
+.screenshots/

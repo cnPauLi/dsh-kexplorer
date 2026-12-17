@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KExplorer — 文件管理器</title>
+    <script>
+      // 首帧前应用已保存的主题，避免暗色用户刷新时先闪一帧亮色。
+      (function () {
+        var mode = 'light'
+        try {
+          var stored = localStorage.getItem('kexplorer:theme')
+          if (stored === 'light' || stored === 'dark' || stored === 'auto') mode = stored
+        } catch (e) {}
+        document.documentElement.dataset.theme = mode
+        document.documentElement.style.colorScheme =
+          mode === 'dark' ? 'dark' : mode === 'auto' ? 'light dark' : 'light'
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

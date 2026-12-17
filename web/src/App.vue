@@ -1,0 +1,226 @@
+<template>
+  <div v-if="!authReady" class="kexplorer-auth-loading">正在加载…</div>
+  <LoginPage v-else-if="!authenticated" @success="onLoginSuccess" />
+  <ExplorerShell
+    v-else
+    v-model:active-module="activeModule"
+    v-model:sidebar-visible="sidebarVisible"
+    v-model:sidebar-width="sidebarWidth"
+  >
+    <template #sidebar>
+      <TreePanel v-show="activeModule === 'files'" />
+      <EditorFileTree v-show="activeModule === 'editor'" @open="openEditorFile" />
+    </template>
+
+    <FileBrowser
+      v-show="activeModule === 'files'"
+      :show-tree="false"
+      @upload="triggerUpload"
+      @new-folder="startNewFolder"
+      @new-file="startNewFile"
+      @props="openSelectedProperties"
+      @open="openEntry"
+      @contextmenu="openContextMenu"
+      @drop-files="uploadFiles"
+    />
+    <CodeWorkspace ref="codeWorkspace" v-show="activeModule === 'editor'" />
+
+    <template #overlay>
+      <input
+        ref="uploadInput"
+        class="kexplorer-upload-input"
+        type="file"
+        multiple
+        data-testid="upload-input"
+        @change="onUploadChange"
+      />
+
+      <ContextMenu
+        :visible="contextMenu.visible"
+        :x="contextMenu.x"
+        :y="contextMenu.y"
+        :entry="contextMenu.entry"
+        :has-clipboard="hasClipboard"
+        @close="closeContextMenu"
+        @open="openEntry"
+        @download="downloadEntry"
+        @rename="startRenameEntry"
+        @copy="copySelection"
+        @cut="cutSelection"
+        @paste="pasteTo"
+        @delete="askDeleteSelection"
+        @properties="openPropertyPanel"
+        @new-folder="startNewFolder"
+        @new-file="startNewFile"
+        @refresh="refreshCurrent"
+      />
+
+      <PromptDialog
+        :visible="prompt.visible"
+        :title="prompt.title"
+        :label="prompt.label"
+        :initial-value="prompt.initialValue"
+        :confirm-text="prompt.confirmText"
+        @confirm="confirmPrompt"
+        @cancel="closePrompt"
+      />
+
+      <ConfirmDialog
+        :visible="confirm.visible"
+        :title="confirm.title"
+        :message="confirm.message"
+        @confirm="executeDelete"
+        @cancel="cancelConfirm"
+      />
+
+      <PropertyPanel v-if="propertyEntry" :entry="propertyEntry" @close="closeProperties" />
+      <PreviewPane
+        v-for="(item, index) in previews"
+        :key="item.id"
+        :entry="item.entry"
+        :payload="item.payload"
+        :loading="item.loading"
+        :stack-index="index"
+        @close="closePreview(item.id)"
+      />
+      <ImageViewer
+        v-for="viewer in lightbox ? [lightbox] : []"
+        :key="viewer.id"
+        :items="viewer.items"
+        :index="viewer.index"
+        @close="closeLightbox(viewer.id)"
+        @error="handleLightboxError(viewer.id, $event)"
+      />
+
+      <div v-if="upload.visible" class="kexplorer-upload-mask" data-testid="upload-progress">
+        <div class="kexplorer-upload-card">
+          <i class="ri-upload-cloud-line-2" aria-hidden="true"></i>
+          <span>正在上传 {{ upload.total }} 个文件…</span>
+          <strong>{{ upload.progress }}%</strong>
+          <div class="kexplorer-upload-bar">
+            <span :style="{ width: `${upload.progress}%` }"></span>
+          </div>
+        </div>
+      </div>
+
+      <div v-if="store.error" class="kexplorer-toast" role="alert">{{ store.error }}</div>
+    </template>
+  </ExplorerShell>
+</template>
+
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import ExplorerShell from './components/shell/ExplorerShell.vue'
+import LoginPage from './components/LoginPage.vue'
+import FileBrowser from './components/FileBrowser.vue'
+import TreePanel from './components/TreePanel.vue'
+import ContextMenu from './components/ContextMenu.vue'
+import PromptDialog from './components/PromptDialog.vue'
+import ConfirmDialog from './components/ConfirmDialog.vue'
+import PropertyPanel from './components/PropertyPanel.vue'
+import PreviewPane from './components/PreviewPane.vue'
+import ImageViewer from './components/ImageViewer.vue'
+import CodeWorkspace from './components/editor/CodeWorkspace.vue'
+import EditorFileTree from './components/editor/EditorFileTree.vue'
+import { useExplorerStore } from './stores/explorer'
+import { useFileActions } from './composables/useFileActions'
+import { api, isEmbedded, setUnauthorizedHandler } from './api/client'
+
+const store = useExplorerStore()
+const uploadInput = ref<HTMLInputElement | null>(null)
+const activeModule = ref('files')
+const sidebarVisible = ref(!isEmbedded())
+const sidebarWidth = ref(160)
+const codeWorkspace = ref<{ openFile(path: string): Promise<void> } | null>(null)
+const authReady = ref(false)
+const authenticated = ref(false)
+
+const {
+  contextMenu,
+  prompt,
+  confirm,
+  upload,
+  hasClipboard,
+  propertyEntry,
+  previews,
+  lightbox,
+  openContextMenu,
+  closeContextMenu,
+  openEntry,
+  startNewFolder,
+  startNewFile,
+  startRenameEntry,
+  confirmPrompt,
+  closePrompt,
+  askDeleteSelection,
+  cancelConfirm,
+  executeDelete,
+  copySelection,
+  cutSelection,
+  pasteTo,
+  downloadEntry,
+  openPropertyPanel,
+  closeProperties,
+  openSelectedProperties,
+  refreshCurrent,
+  uploadFiles,
+  closePreview,
+  closeLightbox,
+  handleLightboxError
+} = useFileActions()
+
+function openEditorFile(path: string): void {
+  void codeWorkspace.value?.openFile(path)
+}
+
+function triggerUpload(): void {
+  uploadInput.value?.click()
+}
+
+function onUploadChange(event: Event): void {
+  const input = event.target as HTMLInputElement
+  const files = Array.from(input.files ?? [])
+  input.value = ''
+  if (files.length) void uploadFiles(files)
+}
+
+onMounted(async () => {
+  if (isEmbedded()) {
+    // The DSH Host route is already authenticated by the Web connection; a
+    // failure should surface as a file-manager error, not a password prompt.
+    authenticated.value = true
+    authReady.value = true
+    void store.init()
+    return
+  }
+  setUnauthorizedHandler(() => {
+    authenticated.value = false
+  })
+  try {
+    const status = await api.auth()
+    authenticated.value = !status.required || status.authenticated
+  } catch {
+    authenticated.value = false
+  } finally {
+    authReady.value = true
+  }
+  if (authenticated.value) void store.init()
+})
+
+function onLoginSuccess(): void {
+  authenticated.value = true
+  void store.init()
+}
+</script>
+
+<style scoped>
+.kexplorer-auth-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 14px;
+  color: var(--ks-text, #333);
+}
+</style>

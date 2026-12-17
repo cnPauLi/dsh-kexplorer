@@ -1,0 +1,164 @@
+@import 'remixicon/fonts/remixicon.css';
+
+:root {
+  --kexplorer-primary: #108ee9;
+  --border: #e6e8eb;
+  --text: #333;
+  --text-secondary: #888;
+  --bg: #f7f8fa;
+  --kexplorer-hover: #f2f7fd;
+  --kexplorer-selected: #e6f4ff;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+html {
+  scrollbar-color: var(--ks-scrollbar, #cdd3db) transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--kexplorer-primary);
+  text-decoration: none;
+}
+
+img {
+  border: 0;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ks-scrollbar, #cdd3db);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ks-scrollbar-hover, #aeb7c2);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.kexplorer-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 48px;
+  z-index: 9999;
+  max-width: 360px;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: #fff;
+  background: rgba(32, 38, 48, 0.9);
+  border-radius: 4px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  animation: kexplorer-toast-in 0.18s ease-out;
+}
+
+@keyframes kexplorer-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 文件/目录图标统一使用 Remix Icon 字体图标，按类型与明暗主题着色。 */
+.kexplorer-file-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+  line-height: 1;
+}
+
+.kexplorer-file-icon.tone-folder { color: #e6a23c; }
+.kexplorer-file-icon.tone-code { color: #4d7cfe; }
+.kexplorer-file-icon.tone-text { color: #6b7c93; }
+.kexplorer-file-icon.tone-image { color: #2fa86e; }
+.kexplorer-file-icon.tone-video { color: #9a5cf5; }
+.kexplorer-file-icon.tone-audio { color: #e0528a; }
+.kexplorer-file-icon.tone-archive { color: #d8873a; }
+.kexplorer-file-icon.tone-pdf { color: #e5484d; }
+.kexplorer-file-icon.tone-word { color: #2f6fde; }
+.kexplorer-file-icon.tone-excel { color: #1e9e6a; }
+.kexplorer-file-icon.tone-ppt { color: #e2652d; }
+.kexplorer-file-icon.tone-file { color: var(--ks-text-secondary, #8a919a); }
+
+:root[data-theme='dark'] .kexplorer-file-icon.tone-folder { color: #f0b95a; }
+:root[data-theme='dark'] .kexplorer-file-icon.tone-code { color: #7f9dff; }
+:root[data-theme='dark'] .kexplorer-file-icon.tone-text { color: #a7b4c7; }
+:root[data-theme='dark'] .kexplorer-file-icon.tone-image { color: #4ecf91; }
+:root[data-theme='dark'] .kexplorer-file-icon.tone-video { color: #b78cff; }
+:root[data-theme='dark'] .kexplorer-file-icon.tone-audio { color: #f07aa8; }
+:root[data-theme='dark'] .kexplorer-file-icon.tone-archive { color: #eba25d; }
+:root[data-theme='dark'] .kexplorer-file-icon.tone-pdf { color: #ff6b70; }
+:root[data-theme='dark'] .kexplorer-file-icon.tone-word { color: #6d9cff; }
+:root[data-theme='dark'] .kexplorer-file-icon.tone-excel { color: #45c98e; }
+:root[data-theme='dark'] .kexplorer-file-icon.tone-ppt { color: #ff8a55; }
+:root[data-theme='dark'] .kexplorer-file-icon.tone-file { color: var(--ks-text-secondary, #a7b4c7); }
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='auto'] .kexplorer-file-icon.tone-folder { color: #f0b95a; }
+  :root[data-theme='auto'] .kexplorer-file-icon.tone-code { color: #7f9dff; }
+  :root[data-theme='auto'] .kexplorer-file-icon.tone-text { color: #a7b4c7; }
+  :root[data-theme='auto'] .kexplorer-file-icon.tone-image { color: #4ecf91; }
+  :root[data-theme='auto'] .kexplorer-file-icon.tone-video { color: #b78cff; }
+  :root[data-theme='auto'] .kexplorer-file-icon.tone-audio { color: #f07aa8; }
+  :root[data-theme='auto'] .kexplorer-file-icon.tone-archive { color: #eba25d; }
+  :root[data-theme='auto'] .kexplorer-file-icon.tone-pdf { color: #ff6b70; }
+  :root[data-theme='auto'] .kexplorer-file-icon.tone-word { color: #6d9cff; }
+  :root[data-theme='auto'] .kexplorer-file-icon.tone-excel { color: #45c98e; }
+  :root[data-theme='auto'] .kexplorer-file-icon.tone-ppt { color: #ff8a55; }
+  :root[data-theme='auto'] .kexplorer-file-icon.tone-file { color: var(--ks-text-secondary, #a7b4c7); }
+}

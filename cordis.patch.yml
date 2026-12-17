@@ -1,0 +1,4 @@
+- insert:
+    - id: kexplorer
+      name: 'dsh-kexplorer'
+      config: {}
