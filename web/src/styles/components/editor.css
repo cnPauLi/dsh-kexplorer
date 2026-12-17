@@ -268,17 +268,28 @@
   height: 28px;
   padding: 0 12px;
   font-size: 12px;
-  color: #fff;
-  background: var(--ks-accent);
-  border: 1px solid var(--ks-accent);
-  border-radius: 4px;
+  color: var(--ks-text);
+  background: var(--ks-glass-bg);
+  backdrop-filter: var(--ks-glass-blur);
+  -webkit-backdrop-filter: var(--ks-glass-blur);
+  border: 1px solid var(--ks-glass-border);
+  border-radius: 6px;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.editor-save-button:hover:not(:disabled),
+.editor-retry-button:hover {
+  color: var(--ks-accent);
+  background: var(--ks-hover);
+  border-color: var(--ks-accent);
 }
 
 .editor-save-button:disabled {
   color: var(--ks-text-secondary);
   cursor: not-allowed;
-  background: var(--ks-hover);
-  border-color: var(--ks-border);
+  background: var(--ks-glass-highlight);
+  border-color: var(--ks-glass-border);
+  opacity: 0.6;
 }
 
 .editor-save-error {
