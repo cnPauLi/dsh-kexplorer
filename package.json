@@ -1,6 +1,6 @@
 {
   "name": "dsh-kexplorer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "A DeepSeek Harness sidebar plugin that mounts a session workspace into the KExplorer file manager",

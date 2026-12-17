@@ -5,8 +5,14 @@
 :root,
 :root[data-theme='light'] {
   --ks-activity-bg: rgba(248, 249, 250, 0.86);
-  --ks-sidebar-bg: rgba(255, 255, 255, 0.82);
-  --ks-main-bg: rgba(255, 255, 255, 0.9);
+  --ks-glass-bg: rgba(255, 255, 255, 0.3);
+  --ks-glass-highlight: rgba(255, 255, 255, 0.32);
+  --ks-glass-border: rgba(255, 255, 255, 0.5);
+  --ks-glass-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  --ks-glass-blur: blur(16px) saturate(160%);
+  --ks-glass-radius: 10px;
+  --ks-sidebar-bg: var(--ks-glass-bg);
+  --ks-main-bg: var(--ks-glass-bg);
   --ks-border: #c8ced6;
   --ks-layout-border-width: 2px;
   --ks-text: #333;
@@ -40,8 +46,14 @@
 
 :root[data-theme='dark'] {
   --ks-activity-bg: rgba(37, 37, 38, 0.9);
-  --ks-sidebar-bg: rgba(30, 30, 32, 0.86);
-  --ks-main-bg: rgba(24, 24, 26, 0.92);
+  --ks-glass-bg: rgba(24, 24, 26, 0.3);
+  --ks-glass-highlight: rgba(255, 255, 255, 0.08);
+  --ks-glass-border: rgba(255, 255, 255, 0.14);
+  --ks-glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  --ks-glass-blur: blur(16px) saturate(160%);
+  --ks-glass-radius: 10px;
+  --ks-sidebar-bg: var(--ks-glass-bg);
+  --ks-main-bg: var(--ks-glass-bg);
   --ks-border: #3a3d41;
   --ks-layout-border-width: 1px;
   --ks-text: #e6e6e6;
@@ -76,8 +88,14 @@
 @media (prefers-color-scheme: dark) {
   :root[data-theme='auto'] {
     --ks-activity-bg: rgba(37, 37, 38, 0.9);
-    --ks-sidebar-bg: rgba(30, 30, 32, 0.86);
-    --ks-main-bg: rgba(24, 24, 26, 0.92);
+    --ks-glass-bg: rgba(24, 24, 26, 0.3);
+    --ks-glass-highlight: rgba(255, 255, 255, 0.08);
+    --ks-glass-border: rgba(255, 255, 255, 0.14);
+    --ks-glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    --ks-glass-blur: blur(16px) saturate(160%);
+    --ks-glass-radius: 10px;
+    --ks-sidebar-bg: var(--ks-glass-bg);
+    --ks-main-bg: var(--ks-glass-bg);
     --ks-border: #3a3d41;
     --ks-layout-border-width: 1px;
     --ks-text: #e6e6e6;
@@ -135,8 +153,8 @@
   padding: 8px 0;
   overflow: hidden;
   background: var(--ks-activity-bg);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: var(--ks-glass-blur);
+  -webkit-backdrop-filter: var(--ks-glass-blur);
 }
 
 .frame-main-explorer .kexplorer-activity-bar .activity-items {
@@ -232,8 +250,8 @@
   min-height: 0;
   overflow: hidden;
   background: var(--ks-sidebar-bg);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: var(--ks-glass-blur);
+  -webkit-backdrop-filter: var(--ks-glass-blur);
   border-right: var(--ks-layout-border-width) solid var(--ks-border);
 }
 
@@ -271,8 +289,8 @@
   min-height: 0;
   overflow: hidden;
   background: var(--ks-main-bg);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: var(--ks-glass-blur);
+  -webkit-backdrop-filter: var(--ks-glass-blur);
 }
 
 /* ---------- 可复用文件浏览器（不依赖外壳祖先，便于独立挂载） ---------- */
@@ -320,7 +338,7 @@
 
 :root[data-theme='dark'] .kexplorer-browser .file-list-head {
   color: var(--ks-text-secondary);
-  background: var(--ks-main-bg);
+  background: transparent;
 }
 
 :root[data-theme='dark'] .kexplorer-browser .file-item:hover {
@@ -348,7 +366,7 @@
 
   :root[data-theme='auto'] .kexplorer-browser .file-list-head {
     color: var(--ks-text-secondary);
-    background: var(--ks-main-bg);
+    background: transparent;
   }
 
   :root[data-theme='auto'] .kexplorer-browser .file-item:hover {

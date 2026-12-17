@@ -369,16 +369,19 @@
 
 .code-workspace .kexplorer-dialog {
   color: var(--ks-text);
-  background: var(--ks-code-panel-background);
-  border-color: var(--ks-border);
+  background: var(--ks-glass-bg);
+  backdrop-filter: var(--ks-glass-blur);
+  -webkit-backdrop-filter: var(--ks-glass-blur);
+  border-color: var(--ks-glass-border);
+  box-shadow: var(--ks-glass-shadow);
   color-scheme: var(--ks-color-scheme);
 }
 
 .code-workspace .kexplorer-dialog .kexplorer-dialog-head,
 .code-workspace .kexplorer-dialog .kexplorer-dialog-foot {
   color: var(--ks-text);
-  background: var(--ks-code-panel-background);
-  border-color: var(--ks-border);
+  background: transparent;
+  border-color: var(--ks-glass-border);
 }
 
 .code-workspace .kexplorer-dialog .kexplorer-dialog-message {
@@ -387,7 +390,7 @@
 
 .code-workspace .kexplorer-dialog .kexplorer-btn:not(.danger) {
   color: var(--ks-text);
-  background: var(--ks-code-background);
+  background: var(--ks-glass-highlight);
   border-color: var(--ks-border);
 }
 

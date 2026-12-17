@@ -5,6 +5,14 @@
 
 /* 外壳布局（活动栏/侧栏/主区）由 styles/shell/shell.css 接管。 */
 
+/* 抽取样式 kodbox.css 中的全局 content-box 会覆盖 base.css，
+   这里恢复 border-box，避免菜单项等 width:100% 元素加上内边距后溢出容器。 */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 /* ---------- 面包屑 ---------- */
 .kexplorer-browser .path-bar {
   display: flex;
@@ -224,7 +232,9 @@
   height: 32px;
   font-size: 12px;
   color: var(--ks-text-secondary);
-  background: var(--ks-main-bg);
+  background: transparent;
+  backdrop-filter: var(--ks-glass-blur);
+  -webkit-backdrop-filter: var(--ks-glass-blur);
   border-bottom: 1px solid var(--ks-border);
 }
 
@@ -505,6 +515,7 @@
   align-items: center;
   gap: 4px;
   height: 30px;
+  margin: 1px 6px;
   padding-right: 8px;
   overflow: hidden;
   font-size: 13px;
@@ -512,7 +523,7 @@
   white-space: nowrap;
   cursor: default;
   user-select: none;
-  border-radius: 0 4px 4px 0;
+  border-radius: 6px;
 }
 
 :is(.kexplorer-browser, .kexplorer-sidebar) .tree .tree-node:hover {
@@ -521,7 +532,7 @@
 
 :is(.kexplorer-browser, .kexplorer-sidebar) .tree .tree-node.active {
   color: var(--ks-accent);
-  background: rgba(16, 142, 233, 0.12);
+  background: color-mix(in srgb, var(--ks-accent) 18%, transparent);
 }
 
 :is(.kexplorer-browser, .kexplorer-sidebar) .tree .tree-node .tree-arrow {
@@ -532,13 +543,13 @@
   width: 16px;
   height: 16px;
   font-size: 15px;
-  color: #98a2b3;
+  color: var(--ks-text-secondary);
 }
 
 :is(.kexplorer-browser, .kexplorer-sidebar) .tree .tree-node .tree-ico {
   flex: 0 0 auto;
   font-size: 15px;
-  color: #f0b429;
+  color: #e6a23c;
 }
 
 :is(.kexplorer-browser, .kexplorer-sidebar) .tree .tree-node.active .tree-ico {
@@ -649,11 +660,14 @@
   position: fixed;
   z-index: 3200;
   min-width: 176px;
-  padding: 4px;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  box-shadow: 0 8px 24px rgba(31, 45, 61, 0.16);
+  padding: 6px;
+  color: var(--ks-text);
+  background: var(--ks-glass-bg);
+  backdrop-filter: var(--ks-glass-blur);
+  -webkit-backdrop-filter: var(--ks-glass-blur);
+  border: 1px solid var(--ks-glass-border);
+  border-radius: var(--ks-glass-radius);
+  box-shadow: var(--ks-glass-shadow);
   user-select: none;
 }
 
@@ -665,26 +679,26 @@
   height: 32px;
   padding: 0 10px;
   font-size: 13px;
-  color: #333;
+  color: var(--ks-text);
   text-align: left;
   white-space: nowrap;
   background: transparent;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 .frame-main-explorer .kexplorer-context-menu .context-menu-item > i {
   font-size: 15px;
-  color: #7a8699;
+  color: var(--ks-icon);
 }
 
 .frame-main-explorer .kexplorer-context-menu .context-menu-item:hover {
-  color: var(--kexplorer-primary);
-  background: var(--kexplorer-hover);
+  color: var(--ks-accent);
+  background: var(--ks-hover);
 }
 
 .frame-main-explorer .kexplorer-context-menu .context-menu-item:hover > i {
-  color: var(--kexplorer-primary);
+  color: var(--ks-accent);
 }
 
 .frame-main-explorer .kexplorer-context-menu .context-menu-item.danger {
@@ -696,14 +710,14 @@
 }
 
 .frame-main-explorer .kexplorer-context-menu .context-menu-item.danger:hover {
-  color: #cf3238;
-  background: #fdf1f1;
+  color: #e5484d;
+  background: color-mix(in srgb, #e5484d 14%, transparent);
 }
 
 .frame-main-explorer .kexplorer-context-menu .context-menu-sep {
   height: 1px;
-  margin: 4px 6px;
-  background: #eef0f3;
+  margin: 5px 6px;
+  background: var(--ks-glass-border);
 }
 
 /* ---------- 通用对话框 ---------- */
@@ -725,10 +739,13 @@
   max-width: 100%;
   max-height: calc(100vh - 48px);
   overflow: hidden;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  box-shadow: 0 12px 36px rgba(20, 32, 48, 0.22);
+  color: var(--ks-text);
+  background: var(--ks-glass-bg);
+  backdrop-filter: var(--ks-glass-blur);
+  -webkit-backdrop-filter: var(--ks-glass-blur);
+  border: 1px solid var(--ks-glass-border);
+  border-radius: 12px;
+  box-shadow: var(--ks-glass-shadow);
 }
 
 .frame-main-explorer .kexplorer-dialog .kexplorer-dialog-head {
@@ -740,9 +757,9 @@
   padding: 13px 18px;
   font-size: 14px;
   font-weight: 600;
-  color: #25324b;
-  background: #fafbfc;
-  border-bottom: 1px solid #f0f2f5;
+  color: var(--ks-text);
+  background: transparent;
+  border-bottom: 1px solid var(--ks-glass-border);
 }
 
 .frame-main-explorer .kexplorer-dialog .kexplorer-dialog-close {
@@ -752,15 +769,15 @@
   width: 26px;
   height: 26px;
   font-size: 17px;
-  color: #8a94a6;
+  color: var(--ks-icon);
   background: transparent;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 .frame-main-explorer .kexplorer-dialog .kexplorer-dialog-close:hover {
-  color: #333;
-  background: #eef1f5;
+  color: var(--ks-text);
+  background: var(--ks-hover);
 }
 
 .frame-main-explorer .kexplorer-dialog .kexplorer-dialog-body {
@@ -774,7 +791,7 @@
   margin: 0;
   font-size: 13px;
   line-height: 1.7;
-  color: #3c4658;
+  color: var(--ks-text);
 }
 
 .frame-main-explorer .kexplorer-dialog .kexplorer-dialog-foot {
@@ -784,15 +801,15 @@
   justify-content: flex-end;
   gap: 8px;
   padding: 12px 18px;
-  background: #fafbfc;
-  border-top: 1px solid #f0f2f5;
+  background: transparent;
+  border-top: 1px solid var(--ks-glass-border);
 }
 
 .frame-main-explorer .kexplorer-field-label {
   display: block;
   margin-bottom: 6px;
   font-size: 12px;
-  color: var(--text-secondary);
+  color: var(--ks-text-secondary);
 }
 
 .frame-main-explorer .kexplorer-input {
@@ -800,15 +817,15 @@
   height: 34px;
   padding: 0 10px;
   font-size: 13px;
-  color: var(--text);
-  background: #fff;
-  border: 1px solid #d9dee5;
-  border-radius: 4px;
+  color: var(--ks-text);
+  background: var(--ks-glass-highlight);
+  border: 1px solid var(--ks-border);
+  border-radius: 6px;
   outline: none;
 }
 
 .frame-main-explorer .kexplorer-input:focus {
-  border-color: var(--kexplorer-primary);
+  border-color: var(--ks-accent);
   box-shadow: 0 0 0 2px rgba(16, 142, 233, 0.12);
 }
 
@@ -819,29 +836,29 @@
   height: 30px;
   padding: 0 14px;
   font-size: 13px;
-  color: #4a5568;
+  color: var(--ks-text);
   text-decoration: none;
-  background: #fff;
-  border: 1px solid #d9dee5;
-  border-radius: 4px;
+  background: var(--ks-glass-highlight);
+  border: 1px solid var(--ks-border);
+  border-radius: 6px;
 }
 
 .frame-main-explorer .kexplorer-btn:hover {
-  color: var(--kexplorer-primary);
-  background: #f2f7fd;
-  border-color: #bae0ff;
+  color: var(--ks-accent);
+  background: var(--ks-hover);
+  border-color: var(--ks-accent);
 }
 
 .frame-main-explorer .kexplorer-btn.primary {
   color: #fff;
-  background: var(--kexplorer-primary);
-  border-color: var(--kexplorer-primary);
+  background: var(--ks-accent);
+  border-color: var(--ks-accent);
 }
 
 .frame-main-explorer .kexplorer-btn.primary:hover {
   color: #fff;
-  background: #0d84dd;
-  border-color: #0d84dd;
+  background: color-mix(in srgb, var(--ks-accent) 85%, #000);
+  border-color: color-mix(in srgb, var(--ks-accent) 85%, #000);
 }
 
 .frame-main-explorer .kexplorer-btn.danger {
@@ -857,16 +874,18 @@
 }
 
 .frame-main-explorer .kexplorer-btn:disabled {
-  color: #b6bec9;
+  color: var(--ks-text-secondary);
   cursor: not-allowed;
-  background: #f5f7fa;
-  border-color: #e6e8eb;
+  background: var(--ks-glass-highlight);
+  border-color: var(--ks-border);
+  opacity: 0.6;
 }
 
 .frame-main-explorer .kexplorer-btn.primary:disabled {
   color: #fff;
-  background: #9dcdf3;
-  border-color: #9dcdf3;
+  background: color-mix(in srgb, var(--ks-accent) 55%, transparent);
+  border-color: transparent;
+  opacity: 1;
 }
 
 /* ---------- 解压对话框 ---------- */
@@ -881,10 +900,10 @@
   margin: 0 0 14px;
   padding: 8px 10px;
   font-size: 13px;
-  color: #25324b;
-  background: #f6f8fa;
-  border: 1px solid #eef0f3;
-  border-radius: 4px;
+  color: var(--ks-text);
+  background: var(--ks-glass-highlight);
+  border: 1px solid var(--ks-glass-border);
+  border-radius: 8px;
 }
 
 .frame-main-explorer .kexplorer-extract-archive > i {
@@ -919,9 +938,9 @@
 }
 
 .frame-main-explorer .kexplorer-extract-option.active {
-  color: var(--kexplorer-primary);
-  background: var(--kexplorer-selected);
-  border-color: var(--kexplorer-primary);
+  color: var(--ks-accent);
+  background: var(--ks-hover);
+  border-color: var(--ks-accent);
 }
 
 .frame-main-explorer .kexplorer-extract-option > i {
@@ -948,20 +967,20 @@
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: var(--text);
+  color: var(--ks-text);
   cursor: pointer;
 }
 
 .frame-main-explorer .kexplorer-extract-radio > input {
   margin: 0;
-  accent-color: var(--kexplorer-primary);
+  accent-color: var(--ks-accent);
 }
 
 .frame-main-explorer .kexplorer-extract-hint {
   margin: 14px 0 0;
   font-size: 12px;
   line-height: 1.6;
-  color: var(--text-secondary);
+  color: var(--ks-text-secondary);
 }
 
 /* ---------- 属性面板 ---------- */
@@ -976,7 +995,7 @@
 .frame-main-explorer .property-panel .property-state {
   padding: 32px 18px;
   font-size: 13px;
-  color: var(--text-secondary);
+  color: var(--ks-text-secondary);
   text-align: center;
 }
 
@@ -990,44 +1009,45 @@
 }
 
 .frame-main-explorer .property-panel .property-list dt {
-  color: #8a94a6;
+  color: var(--ks-text-secondary);
 }
 
 .frame-main-explorer .property-panel .property-list dd {
   min-width: 0;
   margin: 0;
-  color: #333;
+  color: var(--ks-text);
   word-break: break-all;
 }
 
 .frame-main-explorer .property-panel .property-path {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 12px;
-  color: #4a5568;
+  color: var(--ks-text);
 }
 
 .frame-main-explorer .property-panel .property-rwx {
   padding: 1px 6px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 12px;
-  color: #25324b;
-  background: #f2f5f9;
-  border-radius: 3px;
+  color: var(--ks-text);
+  background: var(--ks-glass-highlight);
+  border: 1px solid var(--ks-glass-border);
+  border-radius: 4px;
 }
 
 .frame-main-explorer .property-panel .property-octal-text {
   margin-left: 8px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 12px;
-  color: var(--kexplorer-primary);
+  color: var(--ks-accent);
 }
 
 .frame-main-explorer .property-perms {
   margin-top: 2px;
   padding: 8px 12px;
-  background: #fafbfc;
-  border: 1px solid #eef1f5;
-  border-radius: 6px;
+  background: var(--ks-glass-highlight);
+  border: 1px solid var(--ks-glass-border);
+  border-radius: 8px;
 }
 
 .frame-main-explorer .property-perms-head,
@@ -1040,7 +1060,7 @@
 .frame-main-explorer .property-perms-head {
   padding-bottom: 2px;
   font-size: 12px;
-  color: #8a94a6;
+  color: var(--ks-text-secondary);
 }
 
 .frame-main-explorer .property-perms-head span:not(:first-child) {
@@ -1053,7 +1073,7 @@
 }
 
 .frame-main-explorer .property-perm-label {
-  color: #4a5568;
+  color: var(--ks-text);
 }
 
 .frame-main-explorer .property-perm-cell {
@@ -1065,7 +1085,7 @@
   width: 15px;
   height: 15px;
   margin: 0;
-  accent-color: var(--kexplorer-primary);
+  accent-color: var(--ks-accent);
   cursor: pointer;
 }
 
@@ -1079,7 +1099,7 @@
 .frame-main-explorer .property-octal-row > label {
   flex: 0 0 auto;
   font-size: 13px;
-  color: #4a5568;
+  color: var(--ks-text);
 }
 
 .frame-main-explorer .property-octal-row .kexplorer-input {
@@ -1097,21 +1117,21 @@
   height: 28px;
   padding: 0 10px;
   font-size: 12px;
-  color: #4a5568;
-  background: #fff;
-  border: 1px solid #d9dee5;
-  border-radius: 4px;
+  color: var(--ks-text);
+  background: var(--ks-glass-highlight);
+  border: 1px solid var(--ks-border);
+  border-radius: 6px;
 }
 
 .frame-main-explorer .property-quick button:hover {
-  color: var(--kexplorer-primary);
-  border-color: #bae0ff;
+  color: var(--ks-accent);
+  border-color: var(--ks-accent);
 }
 
 .frame-main-explorer .property-quick button.active {
-  color: var(--kexplorer-primary);
-  background: #f2f7fd;
-  border-color: #bae0ff;
+  color: var(--ks-accent);
+  background: var(--ks-hover);
+  border-color: var(--ks-accent);
 }
 
 .frame-main-explorer .property-inline-error {
@@ -1143,10 +1163,12 @@ body.kexplorer-preview-open {
   padding: 0;
   overflow: hidden;
   color: var(--ks-text);
-  background: var(--ks-code-background);
-  border: 1px solid var(--ks-border);
-  border-radius: 6px;
-  box-shadow: 0 16px 48px rgba(16, 28, 44, 0.32);
+  background: var(--ks-glass-bg);
+  backdrop-filter: var(--ks-glass-blur);
+  -webkit-backdrop-filter: var(--ks-glass-blur);
+  border: 1px solid var(--ks-glass-border);
+  border-radius: 12px;
+  box-shadow: var(--ks-glass-shadow);
   color-scheme: var(--ks-color-scheme);
   transform: translate(-50%, -50%)
     translate(var(--kexplorer-preview-offset), var(--kexplorer-preview-offset));
@@ -1179,7 +1201,7 @@ body.kexplorer-preview-open {
   height: 100%;
   min-width: 0;
   min-height: 0;
-  background: var(--ks-code-background);
+  background: transparent;
   border: 0;
   box-shadow: none;
 }
@@ -1195,8 +1217,8 @@ body.kexplorer-preview-open {
   padding: 0 8px 0 12px;
   font: inherit;
   color: var(--ks-text);
-  background: var(--ks-code-panel-background);
-  border-bottom: 1px solid var(--ks-border);
+  background: transparent;
+  border-bottom: 1px solid var(--ks-glass-border);
   cursor: move;
   user-select: none;
 }
@@ -1522,29 +1544,31 @@ body.kexplorer-preview-open {
   width: 300px;
   padding: 22px 22px 18px;
   font-size: 13px;
-  color: #4a5568;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  box-shadow: 0 12px 36px rgba(20, 32, 48, 0.2);
+  color: var(--ks-text);
+  background: var(--ks-glass-bg);
+  backdrop-filter: var(--ks-glass-blur);
+  -webkit-backdrop-filter: var(--ks-glass-blur);
+  border: 1px solid var(--ks-glass-border);
+  border-radius: 12px;
+  box-shadow: var(--ks-glass-shadow);
 }
 
 .frame-main-explorer .kexplorer-upload-card > i {
   font-size: 28px;
-  color: var(--kexplorer-primary);
+  color: var(--ks-accent);
 }
 
 .frame-main-explorer .kexplorer-upload-card > strong {
   font-size: 16px;
   font-weight: 600;
-  color: var(--kexplorer-primary);
+  color: var(--ks-accent);
 }
 
 .frame-main-explorer .kexplorer-upload-bar {
   width: 100%;
   height: 6px;
   overflow: hidden;
-  background: #eef1f5;
+  background: var(--ks-glass-highlight);
   border-radius: 3px;
 }
 

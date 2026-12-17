@@ -71,8 +71,14 @@ const embedCss = `
   --kexplorer-hover: rgba(16, 142, 233, 0.08);
   --kexplorer-selected: rgba(16, 142, 233, 0.16);
   --ks-activity-bg: var(--dsw-alias-bg-base, transparent);
-  --ks-sidebar-bg: var(--dsw-alias-bg-base, transparent);
-  --ks-main-bg: transparent;
+  --ks-glass-bg: rgba(255, 255, 255, 0.3);
+  --ks-glass-highlight: rgba(255, 255, 255, 0.32);
+  --ks-glass-border: rgba(255, 255, 255, 0.5);
+  --ks-glass-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  --ks-glass-blur: blur(16px) saturate(160%);
+  --ks-glass-radius: 10px;
+  --ks-sidebar-bg: var(--ks-glass-bg);
+  --ks-main-bg: var(--ks-glass-bg);
   --ks-border: var(--dsw-alias-border-l2, #c8ced6);
   --ks-layout-border-width: 1px;
   --ks-text: var(--dsw-alias-label-primary, #333);
@@ -98,6 +104,10 @@ const embedCss = `
   --kexplorer-primary: #4aa3f0;
   --kexplorer-hover: rgba(74, 163, 240, 0.16);
   --kexplorer-selected: rgba(74, 163, 240, 0.24);
+  --ks-glass-bg: rgba(24, 24, 26, 0.3);
+  --ks-glass-highlight: rgba(255, 255, 255, 0.08);
+  --ks-glass-border: rgba(255, 255, 255, 0.14);
+  --ks-glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
   --ks-hover: rgba(74, 163, 240, 0.16);
   --ks-accent: #4aa3f0;
   --ks-code-active-line: rgba(255, 255, 255, 0.06);
@@ -133,60 +143,9 @@ const embedCss = `
 }
 :host(.kexplorer-dsh-host) .kexplorer-context-menu {
   position: absolute;
-  background: var(--dsw-alias-bg-overlay, var(--ks-code-background));
-  border-color: var(--dsw-alias-border-l2, var(--ks-border));
-}
-:host(.kexplorer-dsh-host) .kexplorer-context-menu .context-menu-item {
-  color: var(--dsw-alias-label-primary, var(--ks-text));
-}
-:host(.kexplorer-dsh-host) .kexplorer-context-menu .context-menu-item > i {
-  color: var(--dsw-alias-label-secondary, var(--ks-text-secondary));
-}
-:host(.kexplorer-dsh-host) .kexplorer-context-menu .context-menu-item.danger {
-  color: var(--dsw-alias-state-error-primary, #e5484d);
-}
-:host(.kexplorer-dsh-host) .kexplorer-context-menu .context-menu-item.danger > i {
-  color: var(--dsw-alias-state-error-primary, #e5484d);
-}
-:host(.kexplorer-dsh-host) .kexplorer-context-menu .context-menu-item.danger:hover {
-  background: color-mix(in srgb, var(--dsw-alias-state-error-primary, #e5484d) 12%, transparent);
-}
-:host(.kexplorer-dsh-host) .kexplorer-context-menu .context-menu-sep {
-  background: var(--dsw-alias-border-l2, #eef0f3);
 }
 :host(.kexplorer-dsh-host) .kexplorer-dialog {
   max-height: calc(100% - 16px);
-  color: var(--dsw-alias-label-primary, var(--ks-text));
-  background: var(--dsw-alias-bg-overlay, var(--ks-code-background));
-  border-color: var(--dsw-alias-border-l2, var(--ks-border));
-}
-:host(.kexplorer-dsh-host) .kexplorer-dialog .kexplorer-dialog-head,
-:host(.kexplorer-dsh-host) .kexplorer-dialog .kexplorer-dialog-foot {
-  color: var(--dsw-alias-label-primary, var(--ks-text));
-  background: var(--dsw-alias-bg-layer-2, var(--ks-code-panel-background));
-  border-color: var(--dsw-alias-border-l2, var(--ks-border));
-}
-:host(.kexplorer-dsh-host) .kexplorer-dialog .kexplorer-dialog-message {
-  color: var(--dsw-alias-label-primary, var(--ks-text));
-}
-:host(.kexplorer-dsh-host) .kexplorer-dialog .kexplorer-dialog-close {
-  color: var(--dsw-alias-label-secondary, var(--ks-text-secondary));
-}
-:host(.kexplorer-dsh-host) .kexplorer-input,
-:host(.kexplorer-dsh-host) .kexplorer-btn {
-  color: var(--dsw-alias-label-primary, var(--ks-text));
-  background: var(--dsw-alias-bg-layer-1, var(--ks-code-background));
-  border-color: var(--dsw-alias-border-l2, var(--ks-border));
-}
-:host(.kexplorer-dsh-host) .property-panel {
-  color: var(--dsw-alias-label-primary, var(--ks-text));
-  background: var(--dsw-alias-bg-overlay, var(--ks-code-background));
-  border-color: var(--dsw-alias-border-l2, var(--ks-border));
-}
-:host(.kexplorer-dsh-host) .kexplorer-upload-card {
-  color: var(--dsw-alias-label-primary, var(--ks-text));
-  background: var(--dsw-alias-bg-overlay, var(--ks-code-background));
-  border-color: var(--dsw-alias-border-l2, var(--ks-border));
 }
 :host(.kexplorer-dsh-host) .kexplorer-preview-dialog {
   position: absolute;
