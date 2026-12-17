@@ -1,10 +1,11 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { api, isEmbedded } from '@/api/client'
-import type { FileEntry } from '@/api/types'
+import type { ExtractConflict, FileEntry } from '@/api/types'
 import type { LightboxItem } from '@/plugins/preview/photoswipe'
 import { resolvePreview } from '@/plugins/preview/registry'
 import type { PreviewDialogPayload, PreviewResult } from '@/plugins/preview/types'
 import { joinPath, useExplorerStore } from '@/stores/explorer'
+import { isArchiveName } from '@/utils/archive'
 
 export type PromptMode = 'new-folder' | 'new-file' | 'rename'
 
@@ -60,6 +61,12 @@ export interface UploadState {
   total: number
 }
 
+export interface ExtractState {
+  visible: boolean
+  entry: FileEntry | null
+  busy: boolean
+}
+
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
   if (target.isContentEditable) return true
@@ -91,6 +98,7 @@ export function useFileActions() {
   const previews = reactive<PreviewState[]>([])
   const lightbox = ref<LightboxState | null>(null)
   const upload = reactive<UploadState>({ visible: false, progress: 0, total: 0 })
+  const extract = reactive<ExtractState>({ visible: false, entry: null, busy: false })
 
   let previewSeq = 0
   let lightboxSeq = 0
@@ -365,6 +373,43 @@ export function useFileActions() {
     }
   }
 
+  function startExtract(entry: FileEntry): void {
+    closeContextMenu()
+    if (entry.isDir || !isArchiveName(entry.name)) return
+    extract.entry = entry
+    extract.busy = false
+    extract.visible = true
+  }
+
+  function closeExtract(): void {
+    if (extract.busy) return
+    extract.visible = false
+    extract.entry = null
+  }
+
+  async function confirmExtract(payload: { dest: string; conflict: ExtractConflict }): Promise<void> {
+    const entry = extract.entry
+    if (!entry || extract.busy) return
+    const dest = payload.dest.trim()
+    if (!dest) return
+    extract.busy = true
+    try {
+      const result = await api.extract(entry.path, dest, payload.conflict)
+      let summary = `已解压 ${result.extracted} 个文件到 ${result.dest}`
+      if (result.skipped > 0) summary += `，跳过 ${result.skipped} 个同名项`
+      if (result.overwritten > 0) summary += `，覆盖 ${result.overwritten} 个`
+      extract.visible = false
+      extract.entry = null
+      await store.refresh()
+      await store.loadTreeChildren(store.currentPath, true)
+      store.notify(summary)
+    } catch (err) {
+      store.reportError(err)
+    } finally {
+      extract.busy = false
+    }
+  }
+
   function closeTopLayer(): boolean {
     if (previews.length) {
       closePreview()
@@ -372,6 +417,10 @@ export function useFileActions() {
     }
     if (prompt.visible) {
       closePrompt()
+      return true
+    }
+    if (extract.visible) {
+      closeExtract()
       return true
     }
     if (confirm.visible) {
@@ -407,6 +456,7 @@ export function useFileActions() {
     if (
       contextMenu.visible ||
       prompt.visible ||
+      extract.visible ||
       confirm.visible ||
       property.visible ||
       previews.length
@@ -481,6 +531,7 @@ export function useFileActions() {
     previews,
     lightbox,
     upload,
+    extract,
     hasClipboard,
     propertyEntry,
     openContextMenu,
@@ -508,6 +559,9 @@ export function useFileActions() {
     closeProperties,
     openSelectedProperties,
     refreshCurrent,
-    uploadFiles
+    uploadFiles,
+    startExtract,
+    closeExtract,
+    confirmExtract
   }
 }

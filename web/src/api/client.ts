@@ -2,6 +2,8 @@ import {
   ApiError,
   type AuthStatusResponse,
   type ErrorCode,
+  type ExtractConflict,
+  type ExtractResponse,
   type FileContentResponse,
   type InfoResponse,
   type ListResponse,
@@ -82,9 +84,14 @@ function errorFromBody(body: unknown, status: number): ApiError {
   return new ApiError('INTERNAL', typeof body === 'string' && body ? body : `请求失败（${status}）`, status)
 }
 
-export async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
+export async function request<T>(
+  url: string,
+  init: RequestInit = {},
+  options: { timeout?: number } = {}
+): Promise<T> {
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT)
+  const timeout = options.timeout ?? REQUEST_TIMEOUT
+  const timer = timeout > 0 ? setTimeout(() => controller.abort(), timeout) : undefined
 
   const headers = new Headers(init.headers)
   if (init.body && !isFormData(init.body) && !headers.has('Content-Type')) {
@@ -114,7 +121,7 @@ export async function request<T>(url: string, init: RequestInit = {}): Promise<T
     }
     throw new ApiError('NETWORK', error instanceof Error ? error.message : '网络错误', 0)
   } finally {
-    clearTimeout(timer)
+    if (timer !== undefined) clearTimeout(timer)
   }
 }
 
@@ -277,6 +284,15 @@ export const api = {
 
   chmod(path: string, mode: string): Promise<MutationResponse> {
     return post<MutationResponse>('/chmod', { path, mode })
+  },
+
+  extract(path: string, dest: string, conflict: ExtractConflict): Promise<ExtractResponse> {
+    return request<ExtractResponse>(
+      '/extract',
+      { method: 'POST', body: JSON.stringify({ path, dest, conflict }) },
+      // 大压缩包解压可能超过默认请求超时。
+      { timeout: 0 }
+    )
   },
 
   upload

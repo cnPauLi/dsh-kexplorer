@@ -10,6 +10,11 @@ The bundle adds **KExplorer files** (`KExplorer 文件管理`) beside the built-
 the current Session workspace as `/` and exposes the KExplorer file manager there: directory tree,
 file list, previews, code editor, upload/download, rename, copy, move, delete and chmod.
 
+Archives (`.zip`, `.tar`, `.tar.gz`, `.tgz`, `.gz`) expose **Extract to…** in the file context menu.
+The dialog shows the destination directory, offers quick choices for extracting into the current
+directory or into a new folder named after the archive, and lets you skip or overwrite same-name
+files.
+
 The built-in **Workspace files** page and its `files` tab type are untouched.
 
 The Host half serves `/kexplorer-api/*` for the mounted workspace and `/kexplorer-assets/*` for the

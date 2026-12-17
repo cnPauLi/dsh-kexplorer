@@ -53,10 +53,12 @@ export const useExplorerStore = defineStore('explorer', () => {
   const loading = ref(false)
   const loadError = ref<string | null>(null)
   const error = ref<string | null>(null)
+  const notice = ref<string | null>(null)
   const clipboard = ref<{ mode: ClipboardMode; paths: string[] } | null>(null)
 
   let lastSelectedIndex = -1
   let errorTimer: ReturnType<typeof setTimeout> | undefined
+  let noticeTimer: ReturnType<typeof setTimeout> | undefined
 
   function ensureTreeNode(path: string): TreeNodeState {
     if (!treeNodes[path]) {
@@ -114,6 +116,15 @@ export const useExplorerStore = defineStore('explorer', () => {
     const url = new URL(window.location.href)
     url.searchParams.set('path', currentPath.value)
     window.history.replaceState(window.history.state, '', url)
+  }
+
+  function notify(message: string): void {
+    notice.value = message
+    if (noticeTimer) clearTimeout(noticeTimer)
+    noticeTimer = setTimeout(() => {
+      notice.value = null
+      noticeTimer = undefined
+    }, 3000)
   }
 
   async function loadDir(path: string, options: { pushHistory?: boolean } = {}): Promise<void> {
@@ -395,6 +406,7 @@ export const useExplorerStore = defineStore('explorer', () => {
     loading,
     loadError,
     error,
+    notice,
     clipboard,
     selectedEntries,
     visibleEntries,
@@ -422,6 +434,7 @@ export const useExplorerStore = defineStore('explorer', () => {
     chmodPath,
     uploadFiles,
     reportError,
+    notify,
     setClipboard,
     paste
   }

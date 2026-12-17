@@ -56,6 +56,16 @@ export interface UploadResponse {
   [key: string]: unknown
 }
 
+export type ExtractConflict = 'overwrite' | 'skip'
+
+export interface ExtractResponse {
+  ok: true
+  dest: string
+  extracted: number
+  skipped: number
+  overwritten: number
+}
+
 export interface AuthStatusResponse {
   required: boolean
   authenticated: boolean
@@ -74,6 +84,8 @@ export type ErrorCode =
   | 'NOT_TEXT'
   | 'INVALID_NAME'
   | 'INVALID_MODE'
+  | 'BAD_ARCHIVE'
+  | 'UNSUPPORTED_FORMAT'
   | 'INVALID_PASSWORD'
   | 'UNAUTHORIZED'
   | 'INTERNAL'

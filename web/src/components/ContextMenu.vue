@@ -62,6 +62,16 @@
         <i class="ri-file-text-line" aria-hidden="true"></i>
         <span>打开 / 预览</span>
       </button>
+      <button
+        v-if="isArchive"
+        type="button"
+        class="context-menu-item"
+        data-testid="menu-extract"
+        @click="chooseExtract"
+      >
+        <i class="ri-file-zip-fill" aria-hidden="true"></i>
+        <span>解压到…</span>
+      </button>
       <button type="button" class="context-menu-item" data-testid="menu-download" @click="chooseDownload">
         <i class="ri-download-line-2" aria-hidden="true"></i>
         <span>下载</span>
@@ -124,6 +134,7 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import type { FileEntry } from '@/api/types'
 import { useExplorerStore } from '@/stores/explorer'
 import { isEmbedded } from '@/api/client'
+import { isArchiveName } from '@/utils/archive'
 
 const props = defineProps<{
   visible: boolean
@@ -136,6 +147,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'close'): void
   (e: 'open', entry: FileEntry): void
+  (e: 'extract', entry: FileEntry): void
   (e: 'download', entry: FileEntry): void
   (e: 'rename', entry: FileEntry): void
   (e: 'copy'): void
@@ -154,6 +166,7 @@ const left = ref(props.x)
 const top = ref(props.y)
 
 const isDir = computed(() => props.entry?.isDir === true)
+const isArchive = computed(() => props.entry !== null && !props.entry.isDir && isArchiveName(props.entry.name))
 
 const pasteDest = computed(() => (props.entry?.isDir ? props.entry.path : store.currentPath))
 
@@ -240,6 +253,13 @@ function chooseDownload(): void {
   const entry = props.entry
   emit('close')
   emit('download', entry)
+}
+
+function chooseExtract(): void {
+  if (!props.entry) return
+  const entry = props.entry
+  emit('close')
+  emit('extract', entry)
 }
 
 function chooseRename(): void {

@@ -43,6 +43,7 @@
         :has-clipboard="hasClipboard"
         @close="closeContextMenu"
         @open="openEntry"
+        @extract="startExtract"
         @download="downloadEntry"
         @rename="startRenameEntry"
         @copy="copySelection"
@@ -71,6 +72,15 @@
         :message="confirm.message"
         @confirm="executeDelete"
         @cancel="cancelConfirm"
+      />
+
+      <ExtractDialog
+        :visible="extract.visible"
+        :archive-name="extract.entry?.name ?? ''"
+        :current-dir="store.currentPath"
+        :busy="extract.busy"
+        @confirm="confirmExtract"
+        @cancel="closeExtract"
       />
 
       <PropertyPanel v-if="propertyEntry" :entry="propertyEntry" @close="closeProperties" />
@@ -104,6 +114,9 @@
       </div>
 
       <div v-if="store.error" class="kexplorer-toast" role="alert">{{ store.error }}</div>
+      <div v-if="store.notice" class="kexplorer-toast kexplorer-toast-notice" role="status">
+        {{ store.notice }}
+      </div>
     </template>
   </ExplorerShell>
 </template>
@@ -117,6 +130,7 @@ import TreePanel from './components/TreePanel.vue'
 import ContextMenu from './components/ContextMenu.vue'
 import PromptDialog from './components/PromptDialog.vue'
 import ConfirmDialog from './components/ConfirmDialog.vue'
+import ExtractDialog from './components/ExtractDialog.vue'
 import PropertyPanel from './components/PropertyPanel.vue'
 import PreviewPane from './components/PreviewPane.vue'
 import ImageViewer from './components/ImageViewer.vue'
@@ -140,6 +154,7 @@ const {
   prompt,
   confirm,
   upload,
+  extract,
   hasClipboard,
   propertyEntry,
   previews,
@@ -164,6 +179,9 @@ const {
   openSelectedProperties,
   refreshCurrent,
   uploadFiles,
+  startExtract,
+  closeExtract,
+  confirmExtract,
   closePreview,
   closeLightbox,
   handleLightboxError

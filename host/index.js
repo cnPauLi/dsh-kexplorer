@@ -17,6 +17,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { randomBytes } from 'node:crypto'
+import { extractArchive, ExtractError } from './extract.js'
 
 export const inject = ['webServer', 'workspaceFiles']
 
@@ -753,6 +754,53 @@ async function handleUpload(root, req, url, res) {
   })
 }
 
+async function handleExtract(root, req, res) {
+  const body = await readJSON(req)
+  if (typeof body.path !== 'string' || typeof body.dest !== 'string') throw errBadPath()
+  if (body.conflict !== undefined && body.conflict !== 'skip' && body.conflict !== 'overwrite') {
+    throw new ApiError(400, 'BAD_PATH', '无效的同名文件处理方式')
+  }
+  const conflict = body.conflict === 'overwrite' ? 'overwrite' : 'skip'
+
+  const archiveResolved = await resolveVirtual(root, body.path)
+  const archiveInfo = await fs.stat(archiveResolved.full)
+  if (!archiveInfo.isFile()) throw errBadPath()
+
+  const destResolved = await resolveVirtual(root, body.dest)
+  let destInfo
+  try {
+    destInfo = await fs.stat(destResolved.full)
+  } catch (error) {
+    if (error?.code !== 'ENOENT') throw mapFSError(error)
+    await fs.mkdir(destResolved.full, { recursive: true })
+    destInfo = await fs.stat(destResolved.full)
+  }
+  if (!destInfo.isDirectory()) throw errBadPath()
+  const destReal = await fs.realpath(destResolved.full)
+  if (!withinRoot(root, destReal)) throw errBadPath()
+
+  let stats
+  try {
+    stats = await extractArchive({
+      root,
+      archiveFull: archiveResolved.full,
+      archiveName: path.basename(archiveResolved.full),
+      destFull: destReal,
+      conflict,
+    })
+  } catch (error) {
+    if (error instanceof ExtractError) throw new ApiError(error.status, error.code, error.message)
+    throw error
+  }
+  sendJSON(res, 200, {
+    ok: true,
+    dest: destResolved.virtual,
+    extracted: stats.extracted,
+    skipped: stats.skipped,
+    overwritten: stats.overwritten,
+  })
+}
+
 const routeMethods = {
   '/auth': 'GET',
   '/login': 'POST',
@@ -769,6 +817,7 @@ const routeMethods = {
   '/move': 'POST',
   '/chmod': 'POST',
   '/upload': 'POST',
+  '/extract': 'POST',
 }
 
 export function createApiHandler(ctx) {
@@ -851,6 +900,9 @@ export function createApiHandler(ctx) {
           return
         case '/upload':
           await handleUpload(root, req, url, res)
+          return
+        case '/extract':
+          await handleExtract(root, req, res)
           return
         default:
           throw errNotFound('接口不存在')

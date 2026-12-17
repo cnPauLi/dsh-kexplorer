@@ -869,6 +869,101 @@
   border-color: #9dcdf3;
 }
 
+/* ---------- 解压对话框 ---------- */
+.frame-main-explorer .kexplorer-dialog-extract {
+  width: 440px;
+}
+
+.frame-main-explorer .kexplorer-extract-archive {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: #25324b;
+  background: #f6f8fa;
+  border: 1px solid #eef0f3;
+  border-radius: 4px;
+}
+
+.frame-main-explorer .kexplorer-extract-archive > i {
+  flex: 0 0 auto;
+  font-size: 18px;
+  color: #e6a23c;
+}
+
+.frame-main-explorer .kexplorer-extract-archive > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.frame-main-explorer .kexplorer-extract-quick {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.frame-main-explorer .kexplorer-extract-option {
+  justify-content: flex-start;
+  width: 100%;
+  height: auto;
+  min-height: 32px;
+  padding: 6px 10px;
+  gap: 8px;
+  text-align: left;
+  white-space: normal;
+}
+
+.frame-main-explorer .kexplorer-extract-option.active {
+  color: var(--kexplorer-primary);
+  background: var(--kexplorer-selected);
+  border-color: var(--kexplorer-primary);
+}
+
+.frame-main-explorer .kexplorer-extract-option > i {
+  flex: 0 0 auto;
+  font-size: 15px;
+}
+
+.frame-main-explorer .kexplorer-extract-conflict {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.frame-main-explorer .kexplorer-extract-conflict > legend {
+  padding: 0;
+}
+
+.frame-main-explorer .kexplorer-extract-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.frame-main-explorer .kexplorer-extract-radio > input {
+  margin: 0;
+  accent-color: var(--kexplorer-primary);
+}
+
+.frame-main-explorer .kexplorer-extract-hint {
+  margin: 14px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
 /* ---------- 属性面板 ---------- */
 .frame-main-explorer .property-panel {
   width: 470px;
