@@ -2,10 +2,11 @@
   <div class="code-workspace" data-testid="code-workspace">
     <div v-if="tabs.length" class="editor-tabs" role="tablist" aria-label="打开的文件">
       <div
-        v-for="tab in tabs"
+        v-for="(tab, index) in tabs"
         :key="tab.path"
         class="editor-tab-wrap"
         :class="{ active: tab.path === activePath }"
+        @contextmenu.prevent.stop="onTabContextMenu($event, tab, index)"
       >
         <button
           type="button"
@@ -129,23 +130,33 @@
     </footer>
 
     <ConfirmDialog
-      :visible="closeTarget !== null"
+      :visible="pendingClose !== null"
       title="关闭未保存文件"
-      :message="closeTarget ? `${closeTarget.name} 有未保存的修改，确认关闭并放弃这些修改吗？` : ''"
+      :message="closeMessage"
       confirm-text="放弃修改"
       @confirm="confirmClose"
-      @cancel="closeTarget = null"
+      @cancel="cancelClose"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { api } from '@/api/client'
 import { formatDateTime, formatSize } from '@/utils/format'
 import { useTheme } from '@/composables/useTheme'
 import ConfirmDialog from '../ConfirmDialog.vue'
 import FileEditor from './FileEditor.vue'
+
+type TabCloseAction = 'left' | 'right' | 'current' | 'all'
+
+const emit = defineEmits<{
+  (
+    e: 'tab-contextmenu',
+    payload: { event: MouseEvent; path: string; canCloseLeft: boolean; canCloseRight: boolean }
+  ): void
+  (e: 'active-change', path: string): void
+}>()
 
 interface EditorTab {
   path: string
@@ -165,11 +176,35 @@ interface EditorTab {
 
 const tabs = reactive<EditorTab[]>([])
 const activePath = ref('')
-const closeTarget = ref<EditorTab | null>(null)
+interface PendingClose {
+  tabs: EditorTab[]
+  fallbackPath?: string
+}
+const pendingClose = ref<PendingClose | null>(null)
 const { resolvedMode } = useTheme()
 let disposed = false
 
 const activeTab = computed(() => tabs.find(tab => tab.path === activePath.value))
+
+watch(
+  activePath,
+  (path) => {
+    emit('active-change', path)
+  },
+  { immediate: true }
+)
+
+const closeMessage = computed(() => {
+  const pending = pendingClose.value
+  if (!pending) return ''
+  if (pending.tabs.length === 1) {
+    return `${pending.tabs[0].name} 有未保存的修改，确认关闭并放弃这些修改吗？`
+  }
+  const dirtyNames = pending.tabs.filter(isDirty).map(tab => tab.name)
+  const preview = dirtyNames.slice(0, 3).join('、')
+  const suffix = dirtyNames.length > 3 ? ` 等 ${dirtyNames.length} 个文件` : ''
+  return `${preview}${suffix} 有未保存的修改，确认关闭并放弃这些修改吗？`
+})
 
 function isDirty(tab: EditorTab): boolean {
   return tab.content !== tab.baseline
@@ -257,29 +292,86 @@ async function saveTab(tab: EditorTab): Promise<void> {
   }
 }
 
-function closeTab(tab: EditorTab): void {
-  const index = tabs.indexOf(tab)
+function removeTabs(targets: EditorTab[], fallbackPath?: string): void {
+  const targetSet = new Set(targets.filter(tab => tabs.includes(tab)))
+  if (targetSet.size === 0) return
+
+  const activeIndex = tabs.findIndex(tab => tab.path === activePath.value)
+  const activeWasClosed = activeIndex >= 0 && targetSet.has(tabs[activeIndex])
+  let nextActive = ''
+  if (activeWasClosed) {
+    const allowedFallback = fallbackPath
+      ? tabs.find(tab => tab.path === fallbackPath && !targetSet.has(tab))
+      : undefined
+    nextActive = allowedFallback?.path
+      || tabs.slice(activeIndex + 1).find(tab => !targetSet.has(tab))?.path
+      || tabs.slice(0, activeIndex).reverse().find(tab => !targetSet.has(tab))?.path
+      || ''
+  }
+
+  for (const tab of [...tabs]) {
+    if (!targetSet.has(tab)) continue
+    tab.loadVersion += 1
+    tab.saveVersion += 1
+    const index = tabs.indexOf(tab)
+    if (index >= 0) tabs.splice(index, 1)
+  }
+
+  if (activeWasClosed) activePath.value = nextActive
+  if (activePath.value && !tabs.some(tab => tab.path === activePath.value)) {
+    activePath.value = tabs[0]?.path || ''
+  }
+}
+
+function requestCloseTabs(targets: EditorTab[], fallbackPath?: string): void {
+  const unique = [...new Set(targets.filter(tab => tabs.includes(tab)))]
+  if (unique.length === 0) return
+  if (unique.some(isDirty)) {
+    pendingClose.value = { tabs: unique, fallbackPath }
+    return
+  }
+  removeTabs(unique, fallbackPath)
+}
+
+function closeTabs(action: TabCloseAction, path: string): void {
+  const index = tabs.findIndex(tab => tab.path === path)
   if (index < 0) return
-  const wasActive = activePath.value === tab.path
-  tab.loadVersion += 1
-  tab.saveVersion += 1
-  tabs.splice(index, 1)
-  if (wasActive) activePath.value = tabs[index]?.path || tabs[index - 1]?.path || ''
-  if (closeTarget.value === tab) closeTarget.value = null
+  if (action === 'current') {
+    requestCloseTabs([tabs[index]])
+    return
+  }
+  if (action === 'left') {
+    requestCloseTabs(tabs.slice(0, index), path)
+    return
+  }
+  if (action === 'right') {
+    requestCloseTabs(tabs.slice(index + 1), path)
+    return
+  }
+  requestCloseTabs([...tabs])
+}
+
+function onTabContextMenu(event: MouseEvent, tab: EditorTab, index: number): void {
+  emit('tab-contextmenu', {
+    event,
+    path: tab.path,
+    canCloseLeft: index > 0,
+    canCloseRight: index < tabs.length - 1
+  })
 }
 
 function requestClose(tab: EditorTab): void {
-  if (isDirty(tab)) {
-    closeTarget.value = tab
-    return
-  }
-  closeTab(tab)
+  requestCloseTabs([tab])
 }
 
 function confirmClose(): void {
-  const target = closeTarget.value
-  closeTarget.value = null
-  if (target) closeTab(target)
+  const pending = pendingClose.value
+  pendingClose.value = null
+  if (pending) removeTabs(pending.tabs, pending.fallbackPath)
+}
+
+function cancelClose(): void {
+  pendingClose.value = null
 }
 
 onBeforeUnmount(() => {
@@ -290,5 +382,5 @@ onBeforeUnmount(() => {
   })
 })
 
-defineExpose({ openFile })
+defineExpose({ openFile, closeTabs })
 </script>

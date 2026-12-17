@@ -1,6 +1,7 @@
 <template>
   <div class="editor-tree-node-wrap">
     <button
+      ref="nodeRef"
       type="button"
       class="editor-tree-node"
       :class="{ active: isActive, expanded: entry.isDir && expanded }"
@@ -72,7 +73,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { api } from '@/api/client'
 import type { FileEntry } from '@/api/types'
 import { iconForEntry } from '@/utils/icon'
@@ -101,10 +102,41 @@ const loading = ref(false)
 const loaded = ref(false)
 const children = ref<FileEntry[]>([])
 const loadError = ref('')
+const nodeRef = ref<HTMLButtonElement | null>(null)
 let loadVersion = 0
 
 const isActive = computed(() => !props.entry.isDir && props.activePath === props.entry.path)
 const entryIcon = computed(() => iconForEntry(props.entry))
+
+function isPathAncestor(parent: string, child: string): boolean {
+  if (!child) return false
+  if (parent === '/') return child.startsWith('/')
+  return child === parent || child.startsWith(`${parent}/`)
+}
+
+async function revealActive(): Promise<void> {
+  const path = props.activePath
+  if (!path) return
+  if (props.entry.isDir) {
+    if (!isPathAncestor(props.entry.path, path) || props.entry.path === path) return
+    if (!expanded.value) expanded.value = true
+    if (!loaded.value && !loading.value) await loadChildren()
+    return
+  }
+  if (!isActive.value) return
+  await nextTick()
+  const scroll = (): void => {
+    const el = nodeRef.value
+    if (!el || el.offsetParent === null) return
+    el.scrollIntoView({ block: 'nearest' })
+  }
+  scroll()
+  if (nodeRef.value?.offsetParent === null) {
+    requestAnimationFrame(() => {
+      scroll()
+    })
+  }
+}
 
 async function loadChildren(): Promise<void> {
   if (!props.entry.isDir || loading.value) return
@@ -140,6 +172,14 @@ onMounted(() => {
     void loadChildren()
   }
 })
+
+watch(
+  () => props.activePath,
+  () => {
+    void revealActive()
+  },
+  { immediate: true }
+)
 
 onBeforeUnmount(() => {
   loadVersion += 1

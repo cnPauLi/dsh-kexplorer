@@ -701,6 +701,17 @@
   color: var(--ks-accent);
 }
 
+.frame-main-explorer .kexplorer-context-menu .context-menu-item:disabled {
+  color: var(--ks-text-secondary);
+  cursor: not-allowed;
+  background: transparent;
+  opacity: 0.45;
+}
+
+.frame-main-explorer .kexplorer-context-menu .context-menu-item:disabled:hover > i {
+  color: var(--ks-icon);
+}
+
 .frame-main-explorer .kexplorer-context-menu .context-menu-item.danger {
   color: #e5484d;
 }

@@ -19,6 +19,10 @@ built-in `files` tab type and its page are left untouched.
   editor (CodeMirror) with save and unsaved-change confirmation.
 - Create folder/file, rename, copy, cut/paste, move, delete, download, upload
   and Unix permission (`chmod`) editing in the properties panel.
+- Open a file in the editor from the file context menu, and close editor tabs
+  from the tab context menu (close left, close right, close current, close all).
+- The editor file tree automatically expands to and highlights the active file
+  when a file is opened from the browser, a tab is switched, or a tab is closed.
 - Archive extraction for `.zip`, `.tar`, `.tar.gz`, `.tgz` and `.gz`, with
   destination selection and skip/overwrite conflict handling.
 - Light / dark / auto theme following DSH, with a unified translucent frosted

@@ -62,6 +62,10 @@
         <i class="ri-file-text-line" aria-hidden="true"></i>
         <span>打开 / 预览</span>
       </button>
+      <button type="button" class="context-menu-item" data-testid="menu-edit" @click="chooseEdit">
+        <i class="ri-edit-box-line" aria-hidden="true"></i>
+        <span>编辑</span>
+      </button>
       <button
         v-if="isArchive"
         type="button"
@@ -147,6 +151,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'close'): void
   (e: 'open', entry: FileEntry): void
+  (e: 'edit', entry: FileEntry): void
   (e: 'extract', entry: FileEntry): void
   (e: 'download', entry: FileEntry): void
   (e: 'rename', entry: FileEntry): void
@@ -253,6 +258,13 @@ function chooseDownload(): void {
   const entry = props.entry
   emit('close')
   emit('download', entry)
+}
+
+function chooseEdit(): void {
+  if (!props.entry) return
+  const entry = props.entry
+  emit('close')
+  emit('edit', entry)
 }
 
 function chooseExtract(): void {

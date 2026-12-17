@@ -80,6 +80,47 @@ async function expectSavedFile(
 }
 
 test.describe('代码编辑工作区', () => {
+  test('Tab 右键菜单支持关闭左侧、右侧、当前和所有', async ({ page }) => {
+    await openEditorModule(page)
+    await openEditorFile(page, '/src/app.js')
+    await openEditorFile(page, '/hello.txt')
+    await openEditorFile(page, '/src/style.css')
+
+    const menu = page.getByTestId('tab-context-menu')
+    await editorTab(page, '/hello.txt').click({ button: 'right' })
+    await expect(menu).toBeVisible()
+    await expect(page.getByTestId('tab-menu-close-left')).toBeEnabled()
+    await expect(page.getByTestId('tab-menu-close-right')).toBeEnabled()
+    await page.keyboard.press('Escape')
+    await expect(menu).toBeHidden()
+
+    // 关闭右侧 Tab 的左侧：只剩被右键的 Tab
+    await editorTab(page, '/src/style.css').click({ button: 'right' })
+    await page.getByTestId('tab-menu-close-left').click()
+    await expect(page.getByTestId('editor-tab')).toHaveCount(1)
+    await expect(editorTab(page, '/src/style.css')).toBeVisible()
+
+    await openEditorFile(page, '/src/app.js')
+    await openEditorFile(page, '/hello.txt')
+    // 关闭左侧 Tab 的右侧：hello.txt 被关闭
+    await editorTab(page, '/src/app.js').click({ button: 'right' })
+    await page.getByTestId('tab-menu-close-right').click()
+    await expect(page.getByTestId('editor-tab')).toHaveCount(2)
+    await expect(editorTab(page, '/hello.txt')).toHaveCount(0)
+
+    // 关闭当前
+    await editorTab(page, '/src/style.css').click({ button: 'right' })
+    await page.getByTestId('tab-menu-close-current').click()
+    await expect(page.getByTestId('editor-tab')).toHaveCount(1)
+    await expect(editorTab(page, '/src/app.js')).toBeVisible()
+
+    // 关闭所有
+    await editorTab(page, '/src/app.js').click({ button: 'right' })
+    await page.getByTestId('tab-menu-close-all').click()
+    await expect(page.getByTestId('editor-tab')).toHaveCount(0)
+    await expect(page.getByTestId('editor-empty')).toBeVisible()
+  })
+
   test('文件树懒加载展开，打开路径去重并支持多 Tab 切换', async ({ page }) => {
     await openEditorModule(page)
     const tabs = page.getByTestId('editor-tab')

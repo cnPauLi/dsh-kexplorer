@@ -17,17 +17,24 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
 import type { FileEntry } from '@/api/types'
 import { useExplorerStore } from '@/stores/explorer'
 import EditorTreeNode from './EditorTreeNode.vue'
+
+withDefaults(
+  defineProps<{
+    activePath?: string
+  }>(),
+  {
+    activePath: ''
+  }
+)
 
 const emit = defineEmits<{
   (e: 'open', path: string): void
 }>()
 
 const store = useExplorerStore()
-const activePath = ref('')
 const rootEntry: FileEntry = {
   name: '全部文件',
   path: store.rootPath,
@@ -40,7 +47,6 @@ const rootEntry: FileEntry = {
 }
 
 function openFile(path: string): void {
-  activePath.value = path
   emit('open', path)
 }
 </script>

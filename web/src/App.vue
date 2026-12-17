@@ -9,7 +9,11 @@
   >
     <template #sidebar>
       <TreePanel v-show="activeModule === 'files'" />
-      <EditorFileTree v-show="activeModule === 'editor'" @open="openEditorFile" />
+      <EditorFileTree
+        v-show="activeModule === 'editor'"
+        :active-path="editorActivePath"
+        @open="openEditorFile"
+      />
     </template>
 
     <FileBrowser
@@ -23,7 +27,12 @@
       @contextmenu="openContextMenu"
       @drop-files="uploadFiles"
     />
-    <CodeWorkspace ref="codeWorkspace" v-show="activeModule === 'editor'" />
+    <CodeWorkspace
+      ref="codeWorkspace"
+      v-show="activeModule === 'editor'"
+      @tab-contextmenu="openTabContextMenu"
+      @active-change="editorActivePath = $event"
+    />
 
     <template #overlay>
       <input
@@ -43,6 +52,7 @@
         :has-clipboard="hasClipboard"
         @close="closeContextMenu"
         @open="openEntry"
+        @edit="openEditorEntry"
         @extract="startExtract"
         @download="downloadEntry"
         @rename="startRenameEntry"
@@ -54,6 +64,16 @@
         @new-folder="startNewFolder"
         @new-file="startNewFile"
         @refresh="refreshCurrent"
+      />
+
+      <TabContextMenu
+        :visible="tabMenu.visible"
+        :x="tabMenu.x"
+        :y="tabMenu.y"
+        :can-close-left="tabMenu.canCloseLeft"
+        :can-close-right="tabMenu.canCloseRight"
+        @close="closeTabContextMenu"
+        @action="handleTabMenuAction"
       />
 
       <PromptDialog
@@ -122,12 +142,13 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import ExplorerShell from './components/shell/ExplorerShell.vue'
 import LoginPage from './components/LoginPage.vue'
 import FileBrowser from './components/FileBrowser.vue'
 import TreePanel from './components/TreePanel.vue'
 import ContextMenu from './components/ContextMenu.vue'
+import TabContextMenu from './components/TabContextMenu.vue'
 import PromptDialog from './components/PromptDialog.vue'
 import ConfirmDialog from './components/ConfirmDialog.vue'
 import ExtractDialog from './components/ExtractDialog.vue'
@@ -139,13 +160,28 @@ import EditorFileTree from './components/editor/EditorFileTree.vue'
 import { useExplorerStore } from './stores/explorer'
 import { useFileActions } from './composables/useFileActions'
 import { api, isEmbedded, setUnauthorizedHandler } from './api/client'
+import type { FileEntry } from './api/types'
+
+type TabCloseAction = 'left' | 'right' | 'current' | 'all'
 
 const store = useExplorerStore()
 const uploadInput = ref<HTMLInputElement | null>(null)
 const activeModule = ref('files')
 const sidebarVisible = ref(!isEmbedded())
 const sidebarWidth = ref(160)
-const codeWorkspace = ref<{ openFile(path: string): Promise<void> } | null>(null)
+const editorActivePath = ref('')
+const codeWorkspace = ref<{
+  openFile(path: string): Promise<void>
+  closeTabs(action: TabCloseAction, path: string): void
+} | null>(null)
+const tabMenu = reactive({
+  visible: false,
+  x: 0,
+  y: 0,
+  path: '',
+  canCloseLeft: false,
+  canCloseRight: false
+})
 const authReady = ref(false)
 const authenticated = ref(false)
 
@@ -189,6 +225,35 @@ const {
 
 function openEditorFile(path: string): void {
   void codeWorkspace.value?.openFile(path)
+}
+
+function openEditorEntry(entry: FileEntry): void {
+  activeModule.value = 'editor'
+  void codeWorkspace.value?.openFile(entry.path)
+}
+
+function openTabContextMenu(payload: {
+  event: MouseEvent
+  path: string
+  canCloseLeft: boolean
+  canCloseRight: boolean
+}): void {
+  tabMenu.visible = true
+  tabMenu.x = payload.event.clientX
+  tabMenu.y = payload.event.clientY
+  tabMenu.path = payload.path
+  tabMenu.canCloseLeft = payload.canCloseLeft
+  tabMenu.canCloseRight = payload.canCloseRight
+}
+
+function closeTabContextMenu(): void {
+  tabMenu.visible = false
+}
+
+function handleTabMenuAction(action: TabCloseAction): void {
+  const path = tabMenu.path
+  closeTabContextMenu()
+  codeWorkspace.value?.closeTabs(action, path)
 }
 
 function triggerUpload(): void {

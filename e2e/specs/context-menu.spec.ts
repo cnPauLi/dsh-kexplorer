@@ -28,6 +28,32 @@ test.describe('右键菜单', () => {
     await expect(menu).toBeHidden()
   })
 
+  test('右键文件选择编辑后进入编辑模式并展开文件树定位该文件', async ({ page }) => {
+    await openRoot(page)
+
+    await fileItem(page, '/src').dblclick()
+    await expect(fileItem(page, '/src/app.js')).toBeVisible()
+    await fileItem(page, '/src/app.js').click({ button: 'right' })
+    await expect(page.getByTestId('menu-edit')).toBeVisible()
+    await page.getByTestId('menu-edit').click()
+
+    await expect(page.getByTestId('code-workspace')).toBeVisible()
+    const tab = page.locator('[data-testid="editor-tab"][data-path="/src/app.js"]')
+    await expect(tab).toBeVisible()
+    await expect(tab).toHaveAttribute('aria-selected', 'true')
+    await expect(
+      page.locator('[data-testid="editor-panel"][data-path="/src/app.js"]').locator('.cm-content')
+    ).toContainText('const answer = 42')
+
+    const srcDirectory = page.locator(
+      '[data-testid="editor-tree-directory"][data-path="/src"]'
+    )
+    await expect(srcDirectory).toHaveAttribute('aria-expanded', 'true')
+    await expect(
+      page.locator('[data-testid="editor-tree-file"][data-path="/src/app.js"]')
+    ).toHaveClass(/active/)
+  })
+
   test('右键空白处出现新建菜单', async ({ page }) => {
     await openRoot(page)
 
