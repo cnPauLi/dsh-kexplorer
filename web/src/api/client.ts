@@ -183,41 +183,7 @@ function upload(
   destPath: string,
   onProgress?: (percent: number) => void
 ): Promise<UploadResponse> {
-  if (config.embedded) return uploadRaw(files, destPath, onProgress)
-  return new Promise<UploadResponse>((resolve, reject) => {
-    const xhr = new XMLHttpRequest()
-    xhr.open('POST', '/api/upload')
-    xhr.timeout = 0
-
-    xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable && onProgress) {
-        onProgress(Math.round((event.loaded / event.total) * 100))
-      }
-    }
-
-    xhr.onload = () => {
-      let body: unknown = null
-      try {
-        body = xhr.responseText ? JSON.parse(xhr.responseText) : null
-      } catch {
-        body = xhr.responseText
-      }
-      if (xhr.status >= 200 && xhr.status < 300) {
-        resolve((body || { ok: true }) as UploadResponse)
-        return
-      }
-      reject(errorFromBody(body, xhr.status))
-    }
-
-    xhr.onerror = () => reject(new ApiError('NETWORK', '上传失败，请检查网络', 0))
-    xhr.ontimeout = () => reject(new ApiError('TIMEOUT', '上传超时', 0))
-    xhr.onabort = () => reject(new ApiError('NETWORK', '上传已取消', 0))
-
-    const form = new FormData()
-    form.append('path', destPath)
-    files.forEach((file) => form.append('files', file))
-    xhr.send(form)
-  })
+  return uploadRaw(files, destPath, onProgress)
 }
 
 export const api = {

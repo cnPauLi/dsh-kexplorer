@@ -18,7 +18,8 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
-    "README.md"
+    "README.md",
+    "README.zh-CN.md"
   ],
   "dsh": {
     "bundle": {
@@ -39,13 +40,9 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "dev:web": "pnpm --filter kexplorer-web dev",
-    "dev:server": "cd server && go run . -addr 127.0.0.1:18090",
     "build": "pnpm --filter kexplorer-web build",
     "build:plugin": "pnpm --filter kexplorer-web build:dsh && node scripts/build-dsh.mjs",
-    "build:server": "cd server && go build -o ../bin/kexplorer-server .",
-    "build:embed": "pnpm build && node scripts/embed-web.mjs && pnpm build:server",
-    "start": "cd server && go run . -addr 127.0.0.1:18090 -dist ../web/dist",
-    "test:server": "cd server && go test ./...",
+    "start": "node scripts/standalone-server.mjs --addr 127.0.0.1:18090 --dist web/dist",
     "test:e2e": "pnpm --filter kexplorer-e2e test",
     "test:plugin": "node --test test/host.test.mjs",
     "extract:style": "node web/scripts/extract-style.mjs",

@@ -1,10 +1,5 @@
 node_modules/
 dist/
-# 放行嵌入目录的占位文件；生成的嵌入产物仍保持忽略
-!server/webdist/dist/
-server/webdist/dist/*
-!server/webdist/dist/.gitkeep
-bin/
 *.log
 .DS_Store
 e2e/test-results/

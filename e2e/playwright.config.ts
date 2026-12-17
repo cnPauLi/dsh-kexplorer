@@ -38,9 +38,9 @@ export default defineConfig({
 
   webServer: [
     {
-      // Go 文件服务：托管独立的 fixture 根目录，绝不以仓库源码为根。
-      command: `go run . -root "${fixtureRoot}" -addr 127.0.0.1:18090`,
-      cwd: path.resolve(projectRoot, 'server'),
+      // 本地 Node API 服务：托管独立的 fixture 根目录，绝不以仓库源码为根。
+      command: `node scripts/standalone-server.mjs --root "${fixtureRoot}" --addr 127.0.0.1:18090`,
+      cwd: projectRoot,
       url: 'http://127.0.0.1:18090/api/list?path=/',
       reuseExistingServer: false,
       timeout: 120_000,
