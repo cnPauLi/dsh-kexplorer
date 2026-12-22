@@ -155,6 +155,7 @@
   background: var(--ks-activity-bg);
   backdrop-filter: var(--ks-glass-blur);
   -webkit-backdrop-filter: var(--ks-glass-blur);
+  border-right: var(--ks-layout-border-width) solid var(--ks-border);
 }
 
 .frame-main-explorer .kexplorer-activity-bar .activity-items {

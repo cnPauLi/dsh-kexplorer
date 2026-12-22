@@ -150,7 +150,7 @@ test.describe('外壳布局', () => {
     await expect(page.getByTestId('code-workspace')).toBeHidden()
   })
 
-  test('侧栏默认宽 160（向左拖到底）且与主区紧邻，只有一条分隔线', async ({ page }) => {
+  test('侧栏默认宽 160（向左拖到底）且与主区紧邻，活动栏与侧栏分隔线统一', async ({ page }) => {
     await openRoot(page)
 
     const sidebar = page.locator('.kexplorer-sidebar')
@@ -168,11 +168,12 @@ test.describe('外壳布局', () => {
     expect(mainRect.x).toBe(ACTIVITY_BAR_WIDTH + SIDEBAR_WIDTH)
     expect(Math.abs(sidebarRect.x + sidebarRect.width - mainRect.x)).toBeLessThanOrEqual(1)
 
-    // 只有侧栏有 2px 右边框，活动栏、主区和透明拖动柄不额外画线
+    // 活动栏与侧栏统一使用 2px 右边框，主区和透明拖动柄不额外画线
     expect(await cssValue(sidebar, 'border-right-width')).toBe('2px')
     expect(await cssValue(sidebar, 'border-right-color')).toBe('rgb(200, 206, 214)')
+    expect(await cssValue(bar, 'border-right-width')).toBe('2px')
+    expect(await cssValue(bar, 'border-right-color')).toBe('rgb(200, 206, 214)')
     await expect(page.getByTestId('sidebar-resizer')).toHaveCSS('border-width', '0px')
-    expect(await cssValue(bar, 'border-right-width')).toBe('0px')
     expect(await cssValue(main, 'border-right-width')).toBe('0px')
     expect(await cssValue(sidebar, 'border-left-width')).toBe('0px')
     expect(await cssValue(main, 'border-left-width')).toBe('0px')
@@ -191,8 +192,11 @@ test.describe('外壳布局', () => {
     await openRoot(page)
 
     const sidebar = page.locator('.kexplorer-sidebar')
+    const bar = page.locator('.kexplorer-activity-bar')
     await expect(sidebar).toHaveCSS('border-right-width', '1px')
     await expect(sidebar).toHaveCSS('border-right-color', 'rgb(58, 61, 65)')
+    await expect(bar).toHaveCSS('border-right-width', '1px')
+    await expect(bar).toHaveCSS('border-right-color', 'rgb(58, 61, 65)')
     await expect(page.locator('.path-bar')).toHaveCSS('border-bottom-width', '1px')
     await expect(page.locator('.toolbar')).toHaveCSS('border-bottom-width', '1px')
     await expect(page.locator('.kexplorer-status')).toHaveCSS('border-top-width', '1px')
