@@ -79,7 +79,7 @@ const embedCss = `
   --ks-glass-radius: 10px;
   --ks-sidebar-bg: var(--ks-glass-bg);
   --ks-main-bg: var(--ks-glass-bg);
-  --ks-border: var(--dsw-alias-border-l2, #c8ced6);
+  --ks-border: var(--dsw-alias-border-l2, rgba(100, 116, 139, 0.24));
   --ks-layout-border-width: 1px;
   --ks-text: var(--dsw-alias-label-primary, #333);
   --ks-text-secondary: var(--dsw-alias-label-secondary, #8a919a);
@@ -102,6 +102,7 @@ const embedCss = `
 }
 :host(.kexplorer-dsh-host[data-theme='dark']) {
   --kexplorer-primary: #4aa3f0;
+  --ks-border: var(--dsw-alias-border-l2, rgba(148, 163, 184, 0.22));
   --kexplorer-hover: rgba(74, 163, 240, 0.16);
   --kexplorer-selected: rgba(74, 163, 240, 0.24);
   --ks-glass-bg: rgba(24, 24, 26, 0.3);

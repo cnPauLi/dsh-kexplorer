@@ -13,7 +13,8 @@
   --ks-glass-radius: 10px;
   --ks-sidebar-bg: var(--ks-glass-bg);
   --ks-main-bg: var(--ks-glass-bg);
-  --ks-border: #c8ced6;
+  /* 半透明灰边框叠加在毛玻璃背景上，避免实色分割线过于生硬。 */
+  --ks-border: rgba(100, 116, 139, 0.24);
   --ks-layout-border-width: 2px;
   --ks-text: #333;
   --ks-text-secondary: #8a919a;
@@ -54,7 +55,7 @@
   --ks-glass-radius: 10px;
   --ks-sidebar-bg: var(--ks-glass-bg);
   --ks-main-bg: var(--ks-glass-bg);
-  --ks-border: #3a3d41;
+  --ks-border: rgba(148, 163, 184, 0.22);
   --ks-layout-border-width: 1px;
   --ks-text: #e6e6e6;
   --ks-text-secondary: #9aa0a6;
@@ -96,7 +97,7 @@
     --ks-glass-radius: 10px;
     --ks-sidebar-bg: var(--ks-glass-bg);
     --ks-main-bg: var(--ks-glass-bg);
-    --ks-border: #3a3d41;
+    --ks-border: rgba(148, 163, 184, 0.22);
     --ks-layout-border-width: 1px;
     --ks-text: #e6e6e6;
     --ks-text-secondary: #9aa0a6;

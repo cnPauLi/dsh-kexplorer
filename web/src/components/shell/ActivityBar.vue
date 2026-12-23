@@ -62,7 +62,7 @@ const embedded = isEmbedded()
 
 const themeIcon = computed(() => {
   if (mode.value === 'dark') return 'ri-moon-line'
-  if (mode.value === 'auto') return 'ri-contrast-line-2'
+  if (mode.value === 'auto') return 'ri-contrast-2-line'
   return 'ri-sun-line'
 })
 

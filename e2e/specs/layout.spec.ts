@@ -6,6 +6,8 @@ const VIEWPORT = { width: 1440, height: 900 }
 const THEME_KEY = 'kexplorer:theme'
 const ACTIVITY_BAR_WIDTH = 48
 const SIDEBAR_WIDTH = 160
+const LIGHT_BORDER_COLOR = 'rgba(100, 116, 139, 0.24)'
+const DARK_BORDER_COLOR = 'rgba(148, 163, 184, 0.22)'
 
 interface Rect {
   x: number
@@ -170,9 +172,9 @@ test.describe('外壳布局', () => {
 
     // 活动栏与侧栏统一使用 2px 右边框，主区和透明拖动柄不额外画线
     expect(await cssValue(sidebar, 'border-right-width')).toBe('2px')
-    expect(await cssValue(sidebar, 'border-right-color')).toBe('rgb(200, 206, 214)')
+    expect(await cssValue(sidebar, 'border-right-color')).toBe(LIGHT_BORDER_COLOR)
     expect(await cssValue(bar, 'border-right-width')).toBe('2px')
-    expect(await cssValue(bar, 'border-right-color')).toBe('rgb(200, 206, 214)')
+    expect(await cssValue(bar, 'border-right-color')).toBe(LIGHT_BORDER_COLOR)
     await expect(page.getByTestId('sidebar-resizer')).toHaveCSS('border-width', '0px')
     expect(await cssValue(main, 'border-right-width')).toBe('0px')
     expect(await cssValue(sidebar, 'border-left-width')).toBe('0px')
@@ -180,28 +182,28 @@ test.describe('外壳布局', () => {
 
     for (const selector of ['.path-bar', '.toolbar', '.kexplorer-status']) {
       const strip = page.locator(selector)
-      await expect(strip).toHaveCSS('border-color', 'rgb(200, 206, 214)')
+      await expect(strip).toHaveCSS('border-color', LIGHT_BORDER_COLOR)
     }
     await expect(page.locator('.path-bar')).toHaveCSS('border-bottom-width', '2px')
     await expect(page.locator('.toolbar')).toHaveCSS('border-bottom-width', '2px')
     await expect(page.locator('.kexplorer-status')).toHaveCSS('border-top-width', '2px')
   })
 
-  test('暗色布局分隔线保持 1px 和 #3a3d41', async ({ page }) => {
+  test('暗色布局分隔线保持 1px 且为半透明灰', async ({ page }) => {
     await gotoWithTheme(page, 'dark')
     await openRoot(page)
 
     const sidebar = page.locator('.kexplorer-sidebar')
     const bar = page.locator('.kexplorer-activity-bar')
     await expect(sidebar).toHaveCSS('border-right-width', '1px')
-    await expect(sidebar).toHaveCSS('border-right-color', 'rgb(58, 61, 65)')
+    await expect(sidebar).toHaveCSS('border-right-color', DARK_BORDER_COLOR)
     await expect(bar).toHaveCSS('border-right-width', '1px')
-    await expect(bar).toHaveCSS('border-right-color', 'rgb(58, 61, 65)')
+    await expect(bar).toHaveCSS('border-right-color', DARK_BORDER_COLOR)
     await expect(page.locator('.path-bar')).toHaveCSS('border-bottom-width', '1px')
     await expect(page.locator('.toolbar')).toHaveCSS('border-bottom-width', '1px')
     await expect(page.locator('.kexplorer-status')).toHaveCSS('border-top-width', '1px')
     for (const selector of ['.path-bar', '.toolbar', '.kexplorer-status']) {
-      await expect(page.locator(selector)).toHaveCSS('border-color', 'rgb(58, 61, 65)')
+      await expect(page.locator(selector)).toHaveCSS('border-color', DARK_BORDER_COLOR)
     }
   })
 
@@ -355,7 +357,7 @@ test.describe('外壳布局', () => {
       .poll(async () => brightness(await backgroundColor(sidebar)))
       .toBeLessThan(80)
     await expect(sidebar).toHaveCSS('border-right-width', '1px')
-    await expect(sidebar).toHaveCSS('border-right-color', 'rgb(58, 61, 65)')
+    await expect(sidebar).toHaveCSS('border-right-color', DARK_BORDER_COLOR)
 
     await page.emulateMedia({ colorScheme: 'light' })
 
@@ -363,7 +365,7 @@ test.describe('外壳布局', () => {
       .poll(async () => brightness(await backgroundColor(sidebar)))
       .toBeGreaterThan(200)
     await expect(sidebar).toHaveCSS('border-right-width', '2px')
-    await expect(sidebar).toHaveCSS('border-right-color', 'rgb(200, 206, 214)')
+    await expect(sidebar).toHaveCSS('border-right-color', LIGHT_BORDER_COLOR)
   })
 
   test('主题引导脚本在首帧前写入已保存的暗色（入口模块不执行）', async ({ page }) => {

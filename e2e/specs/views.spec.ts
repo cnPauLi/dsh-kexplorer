@@ -8,6 +8,15 @@ test.describe('视图、排序与搜索', () => {
 
     await expect(list).toHaveClass(/file-list-list/)
 
+    for (const testId of ['view-list', 'view-icon', 'view-split']) {
+      const glyph = await page
+        .getByTestId(testId)
+        .locator('i')
+        .evaluate((element) => getComputedStyle(element, '::before').content)
+      expect(glyph).not.toBe('none')
+      expect(glyph).not.toBe('normal')
+    }
+
     await page.getByTestId('view-icon').click()
     await expect(list).toHaveClass(/file-list-icon/)
 

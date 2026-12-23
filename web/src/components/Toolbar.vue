@@ -1,7 +1,7 @@
 <template>
   <div class="toolbar">
     <button type="button" class="toolbar-item" data-testid="toolbar-upload" title="上传文件" @click="emit('upload')">
-      <i class="ri-upload-line-2" aria-hidden="true"></i>
+      <i class="ri-upload-2-line" aria-hidden="true"></i>
       <span>上传</span>
     </button>
     <button type="button" class="toolbar-item" data-testid="toolbar-new-folder" title="新建文件夹" @click="emit('new-folder')">
@@ -40,7 +40,7 @@
       :aria-pressed="store.viewMode === 'list'"
       @click="store.setView('list')"
     >
-      <i class="ri-file-list-line-3" aria-hidden="true"></i>
+      <i class="ri-file-list-3-line" aria-hidden="true"></i>
     </button>
     <button
       type="button"
@@ -68,7 +68,7 @@
     </button>
 
     <label class="toolbar-item toolbar-select" title="排序字段">
-      <i class="ri-filter-line-3" aria-hidden="true"></i>
+      <i class="ri-filter-3-line" aria-hidden="true"></i>
       <select data-testid="sort-select" :value="store.sortKey" @change="onSortChange">
         <option value="name">名称</option>
         <option value="size">大小</option>

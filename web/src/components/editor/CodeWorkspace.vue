@@ -56,7 +56,7 @@
         data-testid="editor-save"
         @click="saveTab(activeTab)"
       >
-        <i :class="activeTab.saving ? 'ri-loader-line-4 editor-tree-spin' : 'ri-save-line'" aria-hidden="true"></i>
+        <i :class="activeTab.saving ? 'ri-loader-4-line editor-tree-spin' : 'ri-save-line'" aria-hidden="true"></i>
         <span>{{ activeTab.saving ? '保存中…' : '保存' }}</span>
       </button>
     </div>
@@ -86,7 +86,7 @@
           data-testid="editor-panel"
         >
           <div v-if="tab.loading" class="editor-panel-state" data-testid="editor-loading">
-            <i class="ri-loader-line-4 editor-tree-spin" aria-hidden="true"></i>
+            <i class="ri-loader-4-line editor-tree-spin" aria-hidden="true"></i>
             <p>正在加载 {{ tab.name }}…</p>
           </div>
           <div

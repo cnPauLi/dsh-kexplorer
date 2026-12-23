@@ -10,14 +10,14 @@
       @click="onOpen"
     >
       <span class="tree-arrow" @click.stop="onToggle">
-        <i v-if="loading" class="ri-loader-line-4 tree-spin" aria-hidden="true"></i>
+        <i v-if="loading" class="ri-loader-4-line tree-spin" aria-hidden="true"></i>
         <i
           v-else-if="hasChildren || !loaded"
           :class="expanded ? 'ri-arrow-down-s-line' : 'ri-arrow-right-s-line'"
           aria-hidden="true"
         ></i>
       </span>
-      <i :class="isRoot ? 'ri-folder-line-2' : 'ri-folder-line-3'" class="tree-ico" aria-hidden="true"></i>
+      <i :class="isRoot ? 'ri-folder-2-line' : 'ri-folder-3-line'" class="tree-ico" aria-hidden="true"></i>
       <span class="tree-label" @dblclick.stop="onToggleDouble">{{ label }}</span>
     </div>
 

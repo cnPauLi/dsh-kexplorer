@@ -124,7 +124,7 @@
 
       <div v-if="upload.visible" class="kexplorer-upload-mask" data-testid="upload-progress">
         <div class="kexplorer-upload-card">
-          <i class="ri-upload-cloud-line-2" aria-hidden="true"></i>
+          <i class="ri-upload-cloud-2-line" aria-hidden="true"></i>
           <span>正在上传 {{ upload.total }} 个文件…</span>
           <strong>{{ upload.progress }}%</strong>
           <div class="kexplorer-upload-bar">

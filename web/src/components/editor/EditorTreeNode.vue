@@ -14,7 +14,7 @@
       @click="selectNode"
     >
       <span class="editor-tree-arrow" aria-hidden="true">
-        <i v-if="entry.isDir && loading" class="ri-loader-line-4 editor-tree-spin"></i>
+        <i v-if="entry.isDir && loading" class="ri-loader-4-line editor-tree-spin"></i>
         <i
           v-else-if="entry.isDir"
           :class="expanded ? 'ri-arrow-down-s-line' : 'ri-arrow-right-s-line'"

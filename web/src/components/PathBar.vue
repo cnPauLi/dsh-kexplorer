@@ -3,10 +3,10 @@
     <template v-for="(crumb, index) in store.breadcrumbs" :key="crumb.path">
       <i
         v-if="index === 0"
-        class="path-ico ri-home-line-4"
+        class="path-ico ri-home-4-line"
         aria-hidden="true"
       ></i>
-      <i v-else class="path-ico ri-folder-line-3" aria-hidden="true"></i>
+      <i v-else class="path-ico ri-folder-3-line" aria-hidden="true"></i>
       <button
         type="button"
         class="path-item"

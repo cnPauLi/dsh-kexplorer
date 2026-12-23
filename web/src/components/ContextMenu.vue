@@ -77,7 +77,7 @@
         <span>解压到…</span>
       </button>
       <button type="button" class="context-menu-item" data-testid="menu-download" @click="chooseDownload">
-        <i class="ri-download-line-2" aria-hidden="true"></i>
+        <i class="ri-download-2-line" aria-hidden="true"></i>
         <span>下载</span>
       </button>
       <div class="context-menu-sep"></div>

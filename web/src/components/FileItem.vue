@@ -21,8 +21,6 @@
     ></i>
     <div class="file-meta">
       <span class="file-name">{{ entry.name }}</span>
-      <span class="file-size">{{ entry.isDir ? '—' : formatSize(entry.size) }}</span>
-      <span class="file-mtime">{{ formatTime(entry.mtime) }}</span>
     </div>
   </div>
 </template>
@@ -77,26 +75,4 @@ function onContextMenu(event: MouseEvent): void {
   emit('contextmenu', { entry: props.entry, event })
 }
 
-function formatSize(size: number): string {
-  if (!Number.isFinite(size) || size < 0) return '—'
-  if (size < 1024) return `${size} B`
-  const units = ['B', 'KB', 'MB', 'GB']
-  let value = size
-  let unit = 0
-  while (value >= 1024 && unit < units.length - 1) {
-    value /= 1024
-    unit += 1
-  }
-  return `${value >= 100 ? Math.round(value) : value.toFixed(1)} ${units[unit]}`
-}
-
-function pad(value: number): string {
-  return String(value).padStart(2, '0')
-}
-
-function formatTime(mtime: number): string {
-  if (!mtime) return '—'
-  const date = new Date(mtime)
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
-}
 </script>

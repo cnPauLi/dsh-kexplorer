@@ -19,14 +19,6 @@
           <span>名称</span>
           <i v-if="store.sortKey === 'name'" :class="sortIcon" aria-hidden="true"></i>
         </button>
-        <button type="button" class="file-head-cell head-sort" @click="store.setSort('size')">
-          <span>大小</span>
-          <i v-if="store.sortKey === 'size'" :class="sortIcon" aria-hidden="true"></i>
-        </button>
-        <button type="button" class="file-head-cell head-sort" @click="store.setSort('mtime')">
-          <span>修改时间</span>
-          <i v-if="store.sortKey === 'mtime'" :class="sortIcon" aria-hidden="true"></i>
-        </button>
       </div>
 
       <div v-if="store.loading" class="file-list-state">加载中…</div>
