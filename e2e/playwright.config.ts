@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 const currentDir = path.dirname(fileURLToPath(import.meta.url))
 const projectRoot = path.resolve(currentDir, '..')
 const fixtureRoot = path.resolve(currentDir, '.tmp-root')
+const executablePath = process.env.PLAYWRIGHT_EXECUTABLE_PATH
 
 export default defineConfig({
   testDir: './specs',
@@ -23,6 +24,7 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
     video: 'off',
+    launchOptions: executablePath ? { executablePath } : undefined,
     viewport: { width: 1440, height: 900 }
   },
 

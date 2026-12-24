@@ -6,6 +6,7 @@ import { resolvePreview } from '@/plugins/preview/registry'
 import type { PreviewDialogPayload, PreviewResult } from '@/plugins/preview/types'
 import { joinPath, useExplorerStore } from '@/stores/explorer'
 import { isArchiveName } from '@/utils/archive'
+import { entryPermissions, type EntryPermissions } from '@/utils/selection'
 
 export type PromptMode = 'new-folder' | 'new-file' | 'rename'
 
@@ -67,6 +68,46 @@ export interface ExtractState {
   busy: boolean
 }
 
+export interface BatchRenameItem {
+  path: string
+  name: string
+  originalName: string
+  isDir: boolean
+  error?: string
+}
+
+export interface BatchRenameState {
+  visible: boolean
+  items: BatchRenameItem[]
+  siblingNames: string[]
+  busy: boolean
+  failures: { name: string; message: string }[]
+}
+
+export interface DirectoryPickerSource {
+  path: string
+  name: string
+  isDir: boolean
+}
+
+export interface DirectoryPickerState {
+  visible: boolean
+  purpose: 'copy' | 'move'
+  sources: DirectoryPickerSource[]
+  startPath: string
+  busy: boolean
+}
+
+export interface BatchPropertyState {
+  visible: boolean
+  entries: FileEntry[]
+}
+
+export interface FileActionsOptions {
+  /** 当前是否处于文件模块（用于限定全局快捷键作用范围） */
+  isActive?: () => boolean
+}
+
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
   if (target.isContentEditable) return true
@@ -79,7 +120,7 @@ function isInteractiveTarget(target: EventTarget | null): boolean {
   return target.closest('button, a, [role="button"], [role="tab"], select, summary') !== null
 }
 
-export function useFileActions() {
+export function useFileActions(options: FileActionsOptions = {}) {
   const store = useExplorerStore()
 
   const contextMenu = reactive<ContextMenuState>({ visible: false, x: 0, y: 0, entry: null })
@@ -99,6 +140,22 @@ export function useFileActions() {
   const lightbox = ref<LightboxState | null>(null)
   const upload = reactive<UploadState>({ visible: false, progress: 0, total: 0 })
   const extract = reactive<ExtractState>({ visible: false, entry: null, busy: false })
+  const batchRename = reactive<BatchRenameState>({
+    visible: false,
+    items: [],
+    siblingNames: [],
+    busy: false,
+    failures: []
+  })
+  const directoryPicker = reactive<DirectoryPickerState>({
+    visible: false,
+    purpose: 'copy',
+    sources: [],
+    startPath: '/',
+    busy: false
+  })
+  const batchProperty = reactive<BatchPropertyState>({ visible: false, entries: [] })
+  const busy = reactive({ delete: false, paste: false })
 
   let previewSeq = 0
   let lightboxSeq = 0
@@ -106,6 +163,16 @@ export function useFileActions() {
   const hasClipboard = computed(() => Boolean(store.clipboard && store.clipboard.paths.length))
 
   const propertyEntry = computed<FileEntry | null>(() => (property.visible ? property.entry : null))
+
+  function errorMessage(err: unknown): string {
+    if (err instanceof Error) return err.message
+    return String(err)
+  }
+
+  function selectionAllHave(predicate: (permissions: EntryPermissions) => boolean): boolean {
+    const entries = store.selectedEntries
+    return entries.length > 0 && entries.every((entry) => predicate(entryPermissions(entry)))
+  }
 
   function openContextMenu(payload: { entry: FileEntry | null; event: MouseEvent }): void {
     contextMenu.entry = payload.entry
@@ -282,15 +349,24 @@ export function useFileActions() {
   }
 
   function askDeleteSelection(): void {
-    const paths = [...store.selectedPaths]
+    if (busy.delete) return
+    if (!selectionAllHave((permissions) => permissions.deletable)) {
+      if (store.selectedCount > 0) store.notify('部分选中项无权限')
+      return
+    }
+    const selected = store.selectedEntries
+    const paths = selected.map((entry) => entry.path)
     if (!paths.length) return
-    const names = store.entries.filter((entry) => paths.includes(entry.path)).map((entry) => entry.name)
+    const names = selected.map((entry) => entry.name)
     confirm.paths = paths
     confirm.title = '删除确认'
-    confirm.message =
-      names.length === 1
-        ? `确定要删除“${names[0]}”吗？此操作不可恢复。`
-        : `确定要删除选中的 ${paths.length} 项吗？此操作不可恢复。`
+    if (names.length === 1) {
+      confirm.message = `确定要删除“${names[0]}”吗？此操作不可恢复。`
+    } else {
+      const preview = names.slice(0, 3).join('、')
+      const suffix = names.length > 3 ? ` 等 ${names.length} 项` : ''
+      confirm.message = `确定要删除选中的 ${paths.length} 项吗？（${preview}${suffix}）此操作不可恢复。`
+    }
     confirm.visible = true
   }
 
@@ -300,26 +376,54 @@ export function useFileActions() {
   }
 
   async function executeDelete(): Promise<void> {
+    if (busy.delete) return
     const paths = [...confirm.paths]
     confirm.visible = false
     confirm.paths = []
     if (!paths.length) return
-    await store.deletePaths(paths)
+    busy.delete = true
+    try {
+      const ok = await store.deletePaths(paths)
+      if (ok) store.notify(`已删除 ${paths.length} 项`)
+    } finally {
+      busy.delete = false
+    }
   }
 
   function copySelection(): void {
-    if (!store.selectedPaths.length) return
-    store.setClipboard('copy', store.selectedPaths)
+    const paths = store.selectedEntries.map((entry) => entry.path)
+    if (!paths.length) return
+    if (!selectionAllHave((permissions) => permissions.readable)) {
+      store.notify('部分选中项无权限')
+      return
+    }
+    store.setClipboard('copy', paths)
+    store.notify(`已复制 ${paths.length} 项`)
   }
 
   function cutSelection(): void {
-    if (!store.selectedPaths.length) return
-    store.setClipboard('cut', store.selectedPaths)
+    const paths = store.selectedEntries.map((entry) => entry.path)
+    if (!paths.length) return
+    if (!selectionAllHave((permissions) => permissions.deletable)) {
+      store.notify('部分选中项无权限')
+      return
+    }
+    store.setClipboard('cut', paths)
+    store.notify(`已剪切 ${paths.length} 项`)
   }
 
   async function pasteTo(dest: string): Promise<void> {
     closeContextMenu()
-    await store.paste(dest)
+    if (busy.paste) return
+    busy.paste = true
+    try {
+      const result = await store.paste(dest)
+      if (result?.ok) {
+        store.notify(`已${result.mode === 'copy' ? '复制' : '移动'} ${result.count} 项`)
+      }
+    } finally {
+      busy.paste = false
+    }
   }
 
   function downloadEntry(entry: FileEntry): void {
@@ -348,6 +452,182 @@ export function useFileActions() {
   function openSelectedProperties(): void {
     if (store.selectedCount !== 1) return
     openPropertyPanel(store.selectedEntries[0] ?? null)
+  }
+
+  /* ---------------- 批量重命名 ---------------- */
+
+  function startBatchRename(): void {
+    closeContextMenu()
+    if (!selectionAllHave((permissions) => permissions.writable)) {
+      if (store.selectedCount > 0) store.notify('部分选中项无权限')
+      return
+    }
+    const selected = store.selectedEntries.slice()
+    if (selected.length < 2) return
+    const selectedPaths = new Set(selected.map((entry) => entry.path))
+    batchRename.items = selected.map((entry) => ({
+      path: entry.path,
+      name: entry.name,
+      originalName: entry.name,
+      isDir: entry.isDir
+    }))
+    batchRename.siblingNames = store.entries
+      .filter((entry) => !selectedPaths.has(entry.path))
+      .map((entry) => entry.name)
+    batchRename.failures = []
+    batchRename.busy = false
+    batchRename.visible = true
+  }
+
+  function cancelBatchRename(): void {
+    if (batchRename.busy) return
+    batchRename.visible = false
+    batchRename.items = []
+    batchRename.failures = []
+  }
+
+  async function executeBatchRename(rows: { path: string; name: string }[]): Promise<void> {
+    if (batchRename.busy) return
+    const items = batchRename.items.slice()
+    if (!items.length) return
+    const names = new Map(rows.map((row) => [row.path, row.name.trim()]))
+    batchRename.busy = true
+    const succeeded: { oldPath: string; newPath: string }[] = []
+    const failed: BatchRenameItem[] = []
+    const batchPaths = new Set(items.map((item) => item.path))
+    const keptSelection = store.selectedPaths.filter((path) => !batchPaths.has(path))
+    let attempted = 0
+    try {
+      for (const item of items) {
+        const name = names.get(item.path) ?? item.name
+        if (!name || name === item.originalName) continue
+        attempted += 1
+        try {
+          const response = await api.rename(item.path, name)
+          const parent = item.path.slice(0, item.path.lastIndexOf('/')) || '/'
+          const newPath = typeof response.path === 'string' ? response.path : joinPath(parent, name)
+          succeeded.push({ oldPath: item.path, newPath })
+        } catch (err) {
+          failed.push({ ...item, name, error: errorMessage(err) })
+        }
+      }
+      await store.loadDir(store.currentPath, { pushHistory: false })
+    } finally {
+      batchRename.busy = false
+    }
+
+    const newPaths = succeeded.map((entry) => entry.newPath)
+    store.setSelection([...keptSelection, ...newPaths])
+    const nextSelection = store.selectedPaths
+    store.setAnchor(nextSelection[0] ?? null)
+    store.setFocus(nextSelection[nextSelection.length - 1] ?? null)
+
+    if (failed.length) {
+      const failedPaths = new Set(failed.map((item) => item.path))
+      batchRename.items = failed
+      batchRename.siblingNames = store.entries
+        .filter((entry) => !failedPaths.has(entry.path))
+        .map((entry) => entry.name)
+      batchRename.failures = failed.map((item) => ({
+        name: item.name,
+        message: item.error || '重命名失败'
+      }))
+      store.notify(`已重命名 ${succeeded.length}/${attempted} 项，${failed.length} 项失败`)
+      return
+    }
+
+    batchRename.visible = false
+    batchRename.items = []
+    batchRename.failures = []
+    if (attempted > 0) store.notify(`已重命名 ${succeeded.length} 项`)
+  }
+
+  /* ---------------- 复制到 / 移动到 ---------------- */
+
+  function openDirectoryPicker(purpose: 'copy' | 'move'): void {
+    closeContextMenu()
+    const allowed = selectionAllHave((permissions) =>
+      purpose === 'copy' ? permissions.readable : permissions.deletable
+    )
+    if (!allowed) {
+      if (store.selectedCount > 0) store.notify('部分选中项无权限')
+      return
+    }
+    const selected = store.selectedEntries.slice()
+    if (!selected.length) return
+    directoryPicker.purpose = purpose
+    directoryPicker.sources = selected.map((entry) => ({
+      path: entry.path,
+      name: entry.name,
+      isDir: entry.isDir
+    }))
+    directoryPicker.startPath = store.currentPath
+    directoryPicker.busy = false
+    directoryPicker.visible = true
+  }
+
+  function startCopyTo(): void {
+    openDirectoryPicker('copy')
+  }
+
+  function startMoveTo(): void {
+    openDirectoryPicker('move')
+  }
+
+  function cancelDirectoryPicker(): void {
+    if (directoryPicker.busy) return
+    directoryPicker.visible = false
+    directoryPicker.sources = []
+  }
+
+  async function executeCopyTo(dest: string): Promise<void> {
+    await executeTransferTo(dest)
+  }
+
+  async function executeMoveTo(dest: string): Promise<void> {
+    await executeTransferTo(dest)
+  }
+
+  async function executeTransferTo(dest: string): Promise<void> {
+    if (directoryPicker.busy || !dest) return
+    const paths = directoryPicker.sources.map((source) => source.path)
+    if (!paths.length) return
+    const purpose = directoryPicker.purpose
+    directoryPicker.busy = true
+    let ok = false
+    try {
+      ok = purpose === 'copy'
+        ? await store.copyPaths(paths, dest)
+        : await store.movePaths(paths, dest)
+    } finally {
+      directoryPicker.busy = false
+    }
+    if (!ok) return
+    directoryPicker.visible = false
+    directoryPicker.sources = []
+    if (purpose === 'move' && store.clipboard?.mode === 'cut') {
+      const moved = new Set(paths)
+      store.setClipboard(
+        'cut',
+        store.clipboard.paths.filter((path) => !moved.has(path))
+      )
+    }
+    store.notify(`已${purpose === 'copy' ? '复制' : '移动'} ${paths.length} 项到 ${dest}`)
+  }
+
+  /* ---------------- 多选属性汇总 ---------------- */
+
+  function openBatchProperties(): void {
+    closeContextMenu()
+    const entries = store.selectedEntries.slice()
+    if (entries.length < 2) return
+    batchProperty.entries = entries
+    batchProperty.visible = true
+  }
+
+  function closeBatchProperties(): void {
+    batchProperty.visible = false
+    batchProperty.entries = []
   }
 
   function refreshCurrent(): void {
@@ -427,6 +707,18 @@ export function useFileActions() {
       cancelConfirm()
       return true
     }
+    if (batchRename.visible) {
+      cancelBatchRename()
+      return true
+    }
+    if (directoryPicker.visible) {
+      cancelDirectoryPicker()
+      return true
+    }
+    if (batchProperty.visible) {
+      closeBatchProperties()
+      return true
+    }
     if (contextMenu.visible) {
       closeContextMenu()
       return true
@@ -451,6 +743,7 @@ export function useFileActions() {
       return
     }
 
+    if (options.isActive && !options.isActive()) return
     if (isEditableTarget(actualTarget)) return
     if (isInteractiveTarget(actualTarget)) return
     if (
@@ -458,6 +751,9 @@ export function useFileActions() {
       prompt.visible ||
       extract.visible ||
       confirm.visible ||
+      batchRename.visible ||
+      directoryPicker.visible ||
+      batchProperty.visible ||
       property.visible ||
       previews.length
     ) {
@@ -469,7 +765,7 @@ export function useFileActions() {
       const key = event.key.toLowerCase()
       if (key === 'a') {
         event.preventDefault()
-        store.selectAll()
+        store.selectAllVisible()
         return
       }
       if (key === 'c') {
@@ -498,8 +794,16 @@ export function useFileActions() {
     if (event.key === 'F2') {
       if (store.selectedCount === 1) {
         const entry = store.selectedEntries[0]
+        if (!entry) return
         event.preventDefault()
+        if (!entryPermissions(entry).writable) {
+          store.notify('无权限')
+          return
+        }
         startRename(entry.path, entry.name)
+      } else if (store.selectedCount > 1) {
+        event.preventDefault()
+        startBatchRename()
       }
       return
     }
@@ -532,6 +836,10 @@ export function useFileActions() {
     lightbox,
     upload,
     extract,
+    batchRename,
+    directoryPicker,
+    batchProperty,
+    busy,
     hasClipboard,
     propertyEntry,
     openContextMenu,
@@ -558,6 +866,16 @@ export function useFileActions() {
     openPropertyPanel,
     closeProperties,
     openSelectedProperties,
+    startBatchRename,
+    cancelBatchRename,
+    executeBatchRename,
+    startCopyTo,
+    startMoveTo,
+    cancelDirectoryPicker,
+    executeCopyTo,
+    executeMoveTo,
+    openBatchProperties,
+    closeBatchProperties,
     refreshCurrent,
     uploadFiles,
     startExtract,

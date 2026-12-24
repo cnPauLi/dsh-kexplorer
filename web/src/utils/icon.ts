@@ -64,12 +64,20 @@ const EXTENSIONS: Record<string, FileIconTone> = {
 }
 
 function extOf(entry: FileEntry): string {
-  const ext = entry.ext || entry.name.split('.').pop() || ''
-  return ext.replace(/^\./, '').toLowerCase()
+  if (entry.isDir) return ''
+  if (entry.ext) return entry.ext.replace(/^\./, '').toLowerCase()
+  const name = entry.name
+  // 点文件（如 .gitignore）没有后缀；README 这类无点文件名也不应把整个文件名当作后缀
+  if (name.startsWith('.') && name.indexOf('.', 1) === -1) return ''
+  const index = name.lastIndexOf('.')
+  if (index <= 0 || index === name.length - 1) return ''
+  return name.slice(index + 1).toLowerCase()
 }
 
 export function iconForEntry(entry: FileEntry): FileIcon {
   if (entry.isDir) return { className: TONE_ICONS.folder, tone: 'folder' }
+  // 仅对已识别的扩展名使用类型图标；未知后缀、点文件与无后缀文件
+  // 统一回退到通用文件图标，避免用后缀文字拼出“自定义图标”。
   const tone = EXTENSIONS[extOf(entry)] ?? 'file'
   return { className: TONE_ICONS[tone], tone }
 }

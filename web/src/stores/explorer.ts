@@ -1,7 +1,12 @@
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { api, isEmbedded } from '@/api/client'
 import { ApiError, type FileEntry, type SortKey, type SortOrder } from '@/api/types'
+import {
+  normalizeSelection,
+  resolveRange,
+  type MarqueeMode
+} from '@/utils/selection'
 
 export type ViewMode = 'list' | 'icon' | 'split'
 export type ClipboardMode = 'copy' | 'cut'
@@ -42,6 +47,8 @@ export const useExplorerStore = defineStore('explorer', () => {
   const entries = ref<FileEntry[]>([])
   const treeNodes = reactive<Record<string, TreeNodeState>>({})
   const selectedPaths = ref<string[]>([])
+  const anchorPath = ref<string | null>(null)
+  const focusPath = ref<string | null>(null)
   const viewMode = ref<ViewMode>(
     normalizeView(
       typeof localStorage !== 'undefined' ? localStorage.getItem(VIEW_STORAGE_KEY) : null
@@ -56,7 +63,6 @@ export const useExplorerStore = defineStore('explorer', () => {
   const notice = ref<string | null>(null)
   const clipboard = ref<{ mode: ClipboardMode; paths: string[] } | null>(null)
 
-  let lastSelectedIndex = -1
   let errorTimer: ReturnType<typeof setTimeout> | undefined
   let noticeTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -84,6 +90,12 @@ export const useExplorerStore = defineStore('explorer', () => {
     if (!keyword) return entries.value
     return entries.value.filter((entry) => entry.name.toLowerCase().includes(keyword))
   })
+
+  const visiblePaths = computed(() => visibleEntries.value.map((entry) => entry.path))
+
+  const selectedVisibleEntries = computed(() =>
+    visibleEntries.value.filter((entry) => selectedPaths.value.includes(entry.path))
+  )
 
   const selectedCount = computed(() => selectedPaths.value.length)
 
@@ -136,7 +148,8 @@ export const useExplorerStore = defineStore('explorer', () => {
       parentPath.value = response.parent ?? null
       entries.value = Array.isArray(response.entries) ? response.entries : []
       selectedPaths.value = []
-      lastSelectedIndex = -1
+      anchorPath.value = null
+      focusPath.value = null
       error.value = null
       loadError.value = null
       if (options.pushHistory !== false) syncHistory()
@@ -193,36 +206,144 @@ export const useExplorerStore = defineStore('explorer', () => {
     return loadDir(currentPath.value, { pushHistory: false })
   }
 
-  function toggleSelect(path: string, options: SelectOptions = {}): void {
-    const list = visibleEntries.value
-    const index = list.findIndex((entry) => entry.path === path)
+  function selectOnly(path: string): void {
+    const order = visiblePaths.value
+    if (!order.includes(path)) return
+    selectedPaths.value = [path]
+    anchorPath.value = path
+    focusPath.value = path
+  }
 
-    if (options.shift && lastSelectedIndex >= 0 && index >= 0) {
-      const start = Math.min(lastSelectedIndex, index)
-      const end = Math.max(lastSelectedIndex, index)
-      const range = list.slice(start, end + 1).map((entry) => entry.path)
-      selectedPaths.value = options.ctrl
-        ? Array.from(new Set([...selectedPaths.value, ...range]))
-        : range
-    } else if (options.ctrl) {
-      selectedPaths.value = selectedPaths.value.includes(path)
-        ? selectedPaths.value.filter((item) => item !== path)
-        : [...selectedPaths.value, path]
-    } else {
-      selectedPaths.value = [path]
+  function togglePath(path: string): void {
+    const order = visiblePaths.value
+    if (!order.includes(path)) return
+    const next = selectedPaths.value.includes(path)
+      ? selectedPaths.value.filter((item) => item !== path)
+      : [...selectedPaths.value, path]
+    selectedPaths.value = normalizeSelection(next, order)
+    anchorPath.value = path
+    focusPath.value = path
+  }
+
+  function extendSelectionTo(path: string, additive = false): void {
+    const order = visiblePaths.value
+    if (!order.includes(path)) return
+    if (!anchorPath.value || !order.includes(anchorPath.value)) {
+      anchorPath.value = path
     }
-
-    if (index >= 0) lastSelectedIndex = index
+    const range = resolveRange(order, anchorPath.value, path)
+    selectedPaths.value = additive
+      ? normalizeSelection([...selectedPaths.value, ...range], order)
+      : range
+    focusPath.value = path
   }
 
-  function selectAll(): void {
-    selectedPaths.value = visibleEntries.value.map((entry) => entry.path)
-    lastSelectedIndex = visibleEntries.value.length - 1
+  /** 兼容入口：按修饰键派发到新的锚点/焦点模型 */
+  function toggleSelect(path: string, options: SelectOptions = {}): void {
+    if (options.shift) {
+      extendSelectionTo(path, Boolean(options.ctrl))
+      return
+    }
+    if (options.ctrl) {
+      togglePath(path)
+      return
+    }
+    selectOnly(path)
   }
+
+  function selectAllVisible(): void {
+    const order = visiblePaths.value
+    selectedPaths.value = [...order]
+    anchorPath.value = order[0] ?? null
+    focusPath.value = order[order.length - 1] ?? null
+  }
+
+  const selectAll = selectAllVisible
 
   function clearSelection(): void {
     selectedPaths.value = []
-    lastSelectedIndex = -1
+    anchorPath.value = null
+    focusPath.value = null
+  }
+
+  /** 直接替换选中集（按当前视图顺序规范化），不改变锚点与焦点 */
+  function setSelection(paths: string[]): void {
+    selectedPaths.value = normalizeSelection(paths, visiblePaths.value)
+  }
+
+  function setAnchor(path: string | null): void {
+    anchorPath.value = path && visiblePaths.value.includes(path) ? path : null
+  }
+
+  function setFocus(path: string | null): void {
+    focusPath.value = path && visiblePaths.value.includes(path) ? path : null
+  }
+
+  function moveFocus(
+    delta: number,
+    options: { extend?: boolean; additive?: boolean; absolute?: 'first' | 'last' } = {}
+  ): void {
+    const order = visiblePaths.value
+    if (!order.length) return
+    let index = focusPath.value ? order.indexOf(focusPath.value) : -1
+    if (options.absolute === 'first') {
+      index = 0
+    } else if (options.absolute === 'last') {
+      index = order.length - 1
+    } else if (index < 0) {
+      index = delta < 0 ? order.length - 1 : 0
+    } else {
+      index = Math.min(order.length - 1, Math.max(0, index + delta))
+    }
+    const target = order[index]
+
+    if (options.extend) {
+      if (!anchorPath.value || !order.includes(anchorPath.value)) {
+        anchorPath.value = target
+      }
+      const range = resolveRange(order, anchorPath.value, target)
+      selectedPaths.value = options.additive
+        ? normalizeSelection([...selectedPaths.value, ...range], order)
+        : range
+      focusPath.value = target
+      return
+    }
+
+    if (options.additive) {
+      // Ctrl/Cmd + 方向键：只移动焦点，不改变选中集与锚点
+      focusPath.value = target
+      return
+    }
+
+    selectedPaths.value = [target]
+    anchorPath.value = target
+    focusPath.value = target
+  }
+
+  function applyMarquee(paths: string[], mode: MarqueeMode, base?: string[]): void {
+    const order = visiblePaths.value
+    const source = mode === 'add' ? [...(base ?? selectedPaths.value), ...paths] : paths
+    const next = normalizeSelection(source, order)
+    selectedPaths.value = next
+    anchorPath.value = next[0] ?? null
+    focusPath.value = next[next.length - 1] ?? null
+  }
+
+  function restoreSelection(paths: string[], anchor: string | null, focus: string | null): void {
+    setSelection(paths)
+    setAnchor(anchor)
+    setFocus(focus)
+  }
+
+  function pruneSelection(): void {
+    const order = visiblePaths.value
+    selectedPaths.value = normalizeSelection(selectedPaths.value, order)
+    if (anchorPath.value && !order.includes(anchorPath.value)) anchorPath.value = null
+    if (focusPath.value && !order.includes(focusPath.value)) focusPath.value = null
+  }
+
+  function handleSearchChange(): void {
+    clearSelection()
   }
 
   async function loadTreeChildren(path: string, force = false): Promise<void> {
@@ -281,48 +402,72 @@ export const useExplorerStore = defineStore('explorer', () => {
     }
   }
 
-  async function renamePath(path: string, newName: string): Promise<void> {
+  async function renamePath(path: string, newName: string): Promise<{ ok: boolean; newPath?: string }> {
     const trimmed = newName.trim()
-    if (!trimmed) return
+    if (!trimmed) return { ok: false }
     try {
-      await api.rename(path, trimmed)
+      const response = await api.rename(path, trimmed)
+      const parent = path.slice(0, path.lastIndexOf('/')) || '/'
+      const newPath = typeof response.path === 'string' ? response.path : joinPath(parent, trimmed)
       error.value = null
       await refresh()
+      setSelection([newPath])
+      if (selectedPaths.value.includes(newPath)) {
+        anchorPath.value = newPath
+        focusPath.value = newPath
+      }
+      return { ok: true, newPath }
     } catch (err) {
       setError(err)
+      return { ok: false }
     }
   }
 
-  async function deletePaths(paths: string[]): Promise<void> {
-    if (!paths.length) return
+  async function deletePaths(paths: string[]): Promise<boolean> {
+    if (!paths.length) return false
     try {
       await api.remove(paths)
       error.value = null
+      const removed = new Set(paths)
+      const keptSelection = selectedPaths.value.filter((item) => !removed.has(item))
+      const keptAnchor = anchorPath.value && !removed.has(anchorPath.value) ? anchorPath.value : null
+      const keptFocus = focusPath.value && !removed.has(focusPath.value) ? focusPath.value : null
       await refresh()
+      if (keptSelection.length) {
+        setSelection(keptSelection)
+        if (keptAnchor && selectedPaths.value.includes(keptAnchor)) anchorPath.value = keptAnchor
+        if (keptFocus && selectedPaths.value.includes(keptFocus)) focusPath.value = keptFocus
+      }
+      return true
     } catch (err) {
       setError(err)
+      return false
     }
   }
 
-  async function copyPaths(paths: string[], dest: string): Promise<void> {
-    if (!paths.length) return
+  async function copyPaths(paths: string[], dest: string): Promise<boolean> {
+    if (!paths.length) return false
     try {
       await api.copy(paths, dest)
       error.value = null
       await refresh()
+      return true
     } catch (err) {
       setError(err)
+      return false
     }
   }
 
-  async function movePaths(paths: string[], dest: string): Promise<void> {
-    if (!paths.length) return
+  async function movePaths(paths: string[], dest: string): Promise<boolean> {
+    if (!paths.length) return false
     try {
       await api.move(paths, dest)
       error.value = null
       await refresh()
+      return true
     } catch (err) {
       setError(err)
+      return false
     }
   }
 
@@ -381,16 +526,22 @@ export const useExplorerStore = defineStore('explorer', () => {
     clipboard.value = paths.length ? { mode, paths: [...paths] } : null
   }
 
-  async function paste(dest: string): Promise<void> {
+  async function paste(
+    dest: string
+  ): Promise<{ ok: boolean; mode: ClipboardMode; count: number } | null> {
     const current = clipboard.value
-    if (!current || !current.paths.length) return
-    if (current.mode === 'copy') {
-      await copyPaths(current.paths, dest)
-    } else {
-      await movePaths(current.paths, dest)
-      if (!error.value) clipboard.value = null
-    }
+    if (!current || !current.paths.length) return null
+    const ok = current.mode === 'copy'
+      ? await copyPaths(current.paths, dest)
+      : await movePaths(current.paths, dest)
+    if (ok && current.mode === 'cut') clipboard.value = null
+    return { ok, mode: current.mode, count: current.paths.length }
   }
+
+  // 搜索关键词变化时清空选区，避免对不可见项执行批量操作
+  watch(searchKeyword, () => {
+    handleSearchChange()
+  })
 
   return {
     rootPath,
@@ -399,6 +550,8 @@ export const useExplorerStore = defineStore('explorer', () => {
     entries,
     treeNodes,
     selectedPaths,
+    anchorPath,
+    focusPath,
     viewMode,
     sortKey,
     sortOrder,
@@ -409,7 +562,9 @@ export const useExplorerStore = defineStore('explorer', () => {
     notice,
     clipboard,
     selectedEntries,
+    selectedVisibleEntries,
     visibleEntries,
+    visiblePaths,
     selectedCount,
     breadcrumbs,
     init,
@@ -420,8 +575,20 @@ export const useExplorerStore = defineStore('explorer', () => {
     setView,
     setSort,
     toggleSelect,
+    selectOnly,
+    togglePath,
+    extendSelectionTo,
     selectAll,
+    selectAllVisible,
     clearSelection,
+    setSelection,
+    setAnchor,
+    setFocus,
+    moveFocus,
+    applyMarquee,
+    restoreSelection,
+    pruneSelection,
+    handleSearchChange,
     loadTreeChildren,
     toggleTreeExpand,
     createFolder,

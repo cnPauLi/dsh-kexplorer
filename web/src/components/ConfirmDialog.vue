@@ -13,21 +13,23 @@
         <p class="kexplorer-dialog-message">{{ message }}</p>
       </div>
       <footer class="kexplorer-dialog-foot">
-        <button type="button" class="kexplorer-btn" data-testid="confirm-cancel" @click="onCancel">取消</button>
-        <button type="button" class="kexplorer-btn danger" data-testid="confirm-ok" @click="onConfirm">{{ confirmText }}</button>
+        <button type="button" class="kexplorer-btn" data-testid="confirm-cancel" :disabled="busy" @click="onCancel">取消</button>
+        <button type="button" class="kexplorer-btn danger" data-testid="confirm-ok" :disabled="busy" @click="onConfirm">{{ confirmText }}</button>
       </footer>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   visible: boolean
   title: string
   message: string
   confirmText?: string
+  busy?: boolean
 }>(), {
-  confirmText: '删除'
+  confirmText: '删除',
+  busy: false
 })
 
 const emit = defineEmits<{
@@ -36,10 +38,12 @@ const emit = defineEmits<{
 }>()
 
 function onConfirm(): void {
+  if (props.busy) return
   emit('confirm')
 }
 
 function onCancel(): void {
+  if (props.busy) return
   emit('cancel')
 }
 </script>

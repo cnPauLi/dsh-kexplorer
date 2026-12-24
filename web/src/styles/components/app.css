@@ -178,6 +178,7 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
+  user-select: none;
   background: transparent;
   border: 0;
   border-radius: 0;
@@ -186,6 +187,25 @@
 .kexplorer-browser .file-item {
   cursor: default;
   user-select: none;
+}
+
+.kexplorer-browser .file-item:focus-visible {
+  outline: 2px solid var(--ks-accent);
+  outline-offset: -2px;
+}
+
+.kexplorer-browser .file-item.cut-pending {
+  opacity: 0.55;
+}
+
+/* ---------- 框选蒙层 ---------- */
+.kexplorer-browser .file-list .selection-marquee {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--ks-accent) 16%, transparent);
+  border: 1px dashed var(--ks-accent);
+  border-radius: 2px;
 }
 
 .kexplorer-browser .file-item .file-ico {
@@ -694,6 +714,21 @@
   background: var(--ks-glass-border);
 }
 
+.frame-main-explorer .kexplorer-context-menu .context-menu-header {
+  padding: 5px 10px 4px;
+  font-size: 12px;
+  color: var(--ks-text-secondary);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.frame-main-explorer .kexplorer-context-menu .context-menu-shortcut {
+  margin-left: auto;
+  padding-left: 16px;
+  font-size: 12px;
+  color: var(--ks-text-secondary);
+}
+
 /* ---------- 通用对话框 ---------- */
 .frame-main-explorer .kexplorer-dialog-mask {
   position: fixed;
@@ -1112,6 +1147,199 @@
   margin-top: 8px;
   font-size: 12px;
   color: #e5484d;
+}
+
+/* ---------- 批量重命名对话框 ---------- */
+.frame-main-explorer .kexplorer-dialog-batch-rename {
+  width: 640px;
+}
+
+.frame-main-explorer .batch-rename-failures {
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  font-size: 12px;
+  color: #e5484d;
+  background: color-mix(in srgb, #e5484d 10%, transparent);
+  border: 1px solid color-mix(in srgb, #e5484d 35%, transparent);
+  border-radius: 8px;
+}
+
+.frame-main-explorer .batch-rename-failures p {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+
+.frame-main-explorer .batch-rename-failures ul {
+  margin: 0;
+  padding-left: 18px;
+  line-height: 1.6;
+}
+
+.frame-main-explorer .batch-rename-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) 14px minmax(140px, 1.2fr);
+  align-items: center;
+  gap: 4px 8px;
+  margin-bottom: 8px;
+}
+
+.frame-main-explorer .batch-rename-original {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--ks-text);
+}
+
+.frame-main-explorer .batch-rename-original > i {
+  flex: 0 0 auto;
+  font-size: 15px;
+  color: var(--ks-icon);
+}
+
+.frame-main-explorer .batch-rename-original > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.frame-main-explorer .batch-rename-arrow {
+  font-size: 12px;
+  color: var(--ks-text-secondary);
+  text-align: center;
+}
+
+.frame-main-explorer .batch-rename-row .kexplorer-input {
+  height: 32px;
+}
+
+.frame-main-explorer .batch-rename-row .kexplorer-input[aria-invalid='true'] {
+  border-color: #e5484d;
+}
+
+.frame-main-explorer .batch-rename-error {
+  grid-column: 3;
+  margin-top: -2px;
+  font-size: 12px;
+  color: #e5484d;
+}
+
+.frame-main-explorer .batch-rename-hint {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ks-text-secondary);
+}
+
+/* ---------- 目标目录选择对话框 ---------- */
+.frame-main-explorer .kexplorer-dialog-directory-picker {
+  width: 520px;
+}
+
+.frame-main-explorer .picker-path {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.frame-main-explorer .picker-path .kexplorer-btn {
+  flex: 0 0 auto;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.frame-main-explorer .picker-current {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: var(--ks-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.frame-main-explorer .picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 260px;
+  min-height: 120px;
+  padding: 4px;
+  overflow: auto;
+  background: var(--ks-glass-highlight);
+  border: 1px solid var(--ks-border);
+  border-radius: 8px;
+}
+
+.frame-main-explorer .picker-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-height: 100px;
+  padding: 16px;
+  font-size: 13px;
+  color: var(--ks-text-secondary);
+  text-align: center;
+}
+
+.frame-main-explorer .picker-error {
+  color: #e5484d;
+}
+
+.frame-main-explorer .picker-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  font-size: 13px;
+  color: var(--ks-text);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+}
+
+.frame-main-explorer .picker-item:hover {
+  color: var(--ks-accent);
+  background: var(--ks-hover);
+}
+
+.frame-main-explorer .picker-item > i {
+  flex: 0 0 auto;
+  font-size: 15px;
+  color: var(--ks-icon);
+}
+
+.frame-main-explorer .picker-item:hover > i {
+  color: var(--ks-accent);
+}
+
+.frame-main-explorer .picker-item-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.frame-main-explorer .picker-hint {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ks-text-secondary);
+}
+
+.frame-main-explorer .batch-property-panel {
+  width: 440px;
 }
 
 /* ---------- 预览弹窗（文本/提示类；图片走 PhotoSwipe 灯箱） ---------- */

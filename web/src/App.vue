@@ -56,11 +56,14 @@
         @extract="startExtract"
         @download="downloadEntry"
         @rename="startRenameEntry"
+        @batch-rename="startBatchRename"
         @copy="copySelection"
         @cut="cutSelection"
+        @copy-to="startCopyTo"
+        @move-to="startMoveTo"
         @paste="pasteTo"
         @delete="askDeleteSelection"
-        @properties="openPropertyPanel"
+        @properties="onProperties"
         @new-folder="startNewFolder"
         @new-file="startNewFile"
         @refresh="refreshCurrent"
@@ -90,6 +93,7 @@
         :visible="confirm.visible"
         :title="confirm.title"
         :message="confirm.message"
+        :busy="busy.delete"
         @confirm="executeDelete"
         @cancel="cancelConfirm"
       />
@@ -104,6 +108,29 @@
       />
 
       <PropertyPanel v-if="propertyEntry" :entry="propertyEntry" @close="closeProperties" />
+      <BatchPropertyDialog
+        v-if="batchProperty.visible"
+        :entries="batchProperty.entries"
+        @close="closeBatchProperties"
+      />
+      <BatchRenameDialog
+        :visible="batchRename.visible"
+        :items="batchRename.items"
+        :sibling-names="batchRename.siblingNames"
+        :busy="batchRename.busy"
+        :failures="batchRename.failures"
+        @confirm="executeBatchRename"
+        @cancel="cancelBatchRename"
+      />
+      <DirectoryPickerDialog
+        :visible="directoryPicker.visible"
+        :purpose="directoryPicker.purpose"
+        :sources="directoryPicker.sources"
+        :initial-path="directoryPicker.startPath"
+        :busy="directoryPicker.busy"
+        @confirm="onPickerConfirm"
+        @cancel="cancelDirectoryPicker"
+      />
       <PreviewPane
         v-for="(item, index) in previews"
         :key="item.id"
@@ -153,6 +180,9 @@ import PromptDialog from './components/PromptDialog.vue'
 import ConfirmDialog from './components/ConfirmDialog.vue'
 import ExtractDialog from './components/ExtractDialog.vue'
 import PropertyPanel from './components/PropertyPanel.vue'
+import BatchPropertyDialog from './components/BatchPropertyDialog.vue'
+import BatchRenameDialog from './components/BatchRenameDialog.vue'
+import DirectoryPickerDialog from './components/DirectoryPickerDialog.vue'
 import PreviewPane from './components/PreviewPane.vue'
 import ImageViewer from './components/ImageViewer.vue'
 import CodeWorkspace from './components/editor/CodeWorkspace.vue'
@@ -191,6 +221,10 @@ const {
   confirm,
   upload,
   extract,
+  batchRename,
+  directoryPicker,
+  batchProperty,
+  busy,
   hasClipboard,
   propertyEntry,
   previews,
@@ -213,6 +247,16 @@ const {
   openPropertyPanel,
   closeProperties,
   openSelectedProperties,
+  startBatchRename,
+  cancelBatchRename,
+  executeBatchRename,
+  startCopyTo,
+  startMoveTo,
+  cancelDirectoryPicker,
+  executeCopyTo,
+  executeMoveTo,
+  openBatchProperties,
+  closeBatchProperties,
   refreshCurrent,
   uploadFiles,
   startExtract,
@@ -221,7 +265,17 @@ const {
   closePreview,
   closeLightbox,
   handleLightboxError
-} = useFileActions()
+} = useFileActions({ isActive: () => activeModule.value === 'files' })
+
+function onProperties(entry: FileEntry | null): void {
+  if (entry) openPropertyPanel(entry)
+  else openBatchProperties()
+}
+
+function onPickerConfirm(dest: string): void {
+  if (directoryPicker.purpose === 'copy') void executeCopyTo(dest)
+  else void executeMoveTo(dest)
+}
 
 function openEditorFile(path: string): void {
   void codeWorkspace.value?.openFile(path)

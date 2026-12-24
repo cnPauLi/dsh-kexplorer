@@ -1,18 +1,16 @@
 <template>
   <div
     class="file-item"
-    :class="{ selected, 'file-item-line': list, 'is-dir': entry.isDir }"
+    :class="{ selected, 'cut-pending': cutPending, 'file-item-line': list, 'is-dir': entry.isDir }"
     :data-path="entry.path"
     :data-name="entry.name"
     :title="entry.name"
     data-testid="file-item"
     role="option"
     :aria-selected="selected"
-    tabindex="0"
     @click="onClick"
     @dblclick="onDoubleClick"
     @contextmenu.prevent="onContextMenu"
-    @keydown="onKeydown"
   >
     <i
       class="file-ico kexplorer-file-icon"
@@ -46,20 +44,14 @@ const emit = defineEmits<{
 }>()
 
 const entryIcon = computed(() => iconForEntry(props.entry))
+const cutPending = computed(
+  () =>
+    store.clipboard?.mode === 'cut' &&
+    store.clipboard.paths.includes(props.entry.path)
+)
 
 function onClick(event: MouseEvent): void {
   emit('select', { entry: props.entry, event })
-}
-
-function onKeydown(event: KeyboardEvent): void {
-  if (event.key !== 'Enter' && event.key !== ' ') return
-  event.preventDefault()
-  event.stopPropagation()
-  emit('select', { entry: props.entry, event: event as unknown as MouseEvent })
-  if (event.key === 'Enter') {
-    if (props.entry.isDir) void store.navigate(props.entry.path)
-    else emit('open', props.entry)
-  }
 }
 
 function onDoubleClick(): void {
